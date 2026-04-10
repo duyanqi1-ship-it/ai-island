@@ -45,6 +45,8 @@ final class AppState {
     private var exitingSessions: [String: ProcessIdentity] = [:]
     private var saveTimer: Timer?
     private var fsEventStream: FSEventStreamRef?
+    /// 监听 `ConfigInstaller` CLI 开关 / 自定义目录变更，重建 FSEvent 根目录。
+    private var cliEnablementObserver: NSObjectProtocol?
     private var lastFSScanTime: Date = .distantPast
     private var discoveryScanTask: Task<Void, Never>?
     private var pendingDiscoveryRescan = false
@@ -1567,6 +1569,31 @@ final class AppState {
         requestDiscoveryScan()
         // Watch all known session-store roots so discovery keeps working when hooks are missed.
         startProjectsWatcher()
+
+        if cliEnablementObserver == nil {
+            cliEnablementObserver = NotificationCenter.default.addObserver(
+                forName: .aiIslandCLIEnablementChanged,
+                object: nil,
+                queue: .main
+            ) { [weak self] _ in
+                Task { @MainActor in
+                    self?.restartProjectsWatcherAfterCLIChange()
+                }
+            }
+        }
+    }
+
+    /// CLI 开关或路径变化后：拆掉旧 FSEvent，按当前已开启项重建监听并重新扫描。
+    private func restartProjectsWatcherAfterCLIChange() {
+        if let stream = fsEventStream {
+            FSEventStreamStop(stream)
+            FSEventStreamInvalidate(stream)
+            FSEventStreamRelease(stream)
+            fsEventStream = nil
+            log.info("Discovery watcher restarted (CLI toggles or custom paths changed)")
+        }
+        startProjectsWatcher()
+        requestDiscoveryScan()
     }
 
     /// FSEventStream on known session-store roots — fires when transcript/event files change.
@@ -1727,6 +1754,10 @@ final class AppState {
 
     deinit {
         MainActor.assumeIsolated {
+            if let o = cliEnablementObserver {
+                NotificationCenter.default.removeObserver(o)
+                cliEnablementObserver = nil
+            }
             rotationTimer?.invalidate()
             cleanupTimer?.invalidate()
             saveTimer?.invalidate()

@@ -286,7 +286,11 @@ private struct HooksPage: View {
                         source: cli.source,
                         installed: installed,
                         exists: exists,
-                        refreshKey: refreshKey
+                        refreshKey: refreshKey,
+                        onRefresh: {
+                            refreshCLIStatuses()
+                            refreshKey += 1
+                        }
                     ) { _ in refreshCLIStatuses() }
                     .id("\(cli.source)-\(refreshKey)")
                 }
@@ -298,7 +302,11 @@ private struct HooksPage: View {
                     source: "opencode",
                     installed: ocInstalled,
                     exists: ocExists,
-                    refreshKey: refreshKey
+                    refreshKey: refreshKey,
+                    onRefresh: {
+                        refreshCLIStatuses()
+                        refreshKey += 1
+                    }
                 ) { _ in refreshCLIStatuses() }
                 .id("opencode-\(refreshKey)")
             }
@@ -315,6 +323,7 @@ private struct HooksPage: View {
                         if ConfigInstaller.install() {
                             refreshCLIStatuses()
                             refreshKey += 1
+                            NotificationCenter.default.post(name: .aiIslandCLIEnablementChanged, object: nil)
                             statusMessage = l10n["hooks_installed"]
                             statusIsError = false
                         } else {
@@ -335,6 +344,7 @@ private struct HooksPage: View {
                         ConfigInstaller.uninstall()
                         refreshCLIStatuses()
                         refreshKey += 1
+                        NotificationCenter.default.post(name: .aiIslandCLIEnablementChanged, object: nil)
                         statusMessage = l10n["hooks_uninstalled"]
                         statusIsError = false
                     } label: {
@@ -368,6 +378,8 @@ private struct CLIStatusRow: View {
     let installed: Bool
     let exists: Bool
     let refreshKey: Int
+    /// 自定义目录保存后刷新列表，使「未检测到」可立即变为已检测
+    var onRefresh: (() -> Void)?
     var onToggle: ((Bool) -> Void)?
 
     @State private var enabled: Bool
@@ -388,13 +400,20 @@ private struct CLIStatusRow: View {
             .replacingOccurrences(of: NSHomeDirectory(), with: "~")
     }
 
+    /// 开启后：当前解析路径（自定义或默认）；未检测到目录时为橙色提示。
+    private var pathForeground: Color {
+        if !exists { return .orange }
+        return installed ? Color.secondary : Color.orange
+    }
+
     init(name: String, source: String, installed: Bool, exists: Bool,
-         refreshKey: Int = 0, onToggle: ((Bool) -> Void)? = nil) {
+         refreshKey: Int = 0, onRefresh: (() -> Void)? = nil, onToggle: ((Bool) -> Void)? = nil) {
         self.name = name
         self.source = source
         self.installed = installed
         self.exists = exists
         self.refreshKey = refreshKey
+        self.onRefresh = onRefresh
         self.onToggle = onToggle
         _enabled = State(initialValue: ConfigInstaller.isEnabled(source: source))
     }
@@ -409,44 +428,68 @@ private struct CLIStatusRow: View {
                 }
                 VStack(alignment: .leading, spacing: 1) {
                     Text(name)
-                    if !exists {
-                        Text(l10n["not_detected"])
+                    if !enabled {
+                        Text(l10n["cli_disabled_no_watch"])
                             .font(.system(size: 11))
                             .foregroundStyle(.tertiary)
+                            .fixedSize(horizontal: false, vertical: true)
                     } else {
-                        HStack(spacing: 4) {
-                            Text(displayPath)
-                                .font(.system(size: 11, design: .monospaced))
-                                .foregroundStyle(installed ? Color.secondary : Color.orange)
-                                .lineLimit(1)
-                                .truncationMode(.middle)
-                            if isCustomizable {
-                                Button {
-                                    withAnimation(.easeInOut(duration: 0.2)) {
-                                        showDirEditor.toggle()
+                        HStack(alignment: .top, spacing: 4) {
+                            VStack(alignment: .leading, spacing: 4) {
+                                HStack(spacing: 4) {
+                                    Text(displayPath)
+                                        .font(.system(size: 11, design: .monospaced))
+                                        .foregroundStyle(pathForeground)
+                                        .lineLimit(2)
+                                        .truncationMode(.middle)
+                                    if isCustomizable {
+                                        Button {
+                                            withAnimation(.easeInOut(duration: 0.2)) {
+                                                showDirEditor.toggle()
+                                            }
+                                        } label: {
+                                            Image(systemName: showDirEditor ? "pencil.circle.fill" : "pencil.circle")
+                                                .font(.system(size: 11))
+                                                .foregroundStyle(.blue)
+                                        }
+                                        .buttonStyle(.plain)
                                     }
-                                } label: {
-                                    Image(systemName: showDirEditor ? "pencil.circle.fill" : "pencil.circle")
-                                        .font(.system(size: 11))
-                                        .foregroundStyle(.blue)
                                 }
-                                .buttonStyle(.plain)
+                                if !exists {
+                                    if isCustomizable {
+                                        Text(l10n["cli_custom_dir_hint"])
+                                            .font(.system(size: 11))
+                                            .foregroundStyle(.tertiary)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                        Text(l10n["default_path_label"] + " \(defaultPath)")
+                                            .font(.system(size: 11, design: .monospaced))
+                                            .foregroundStyle(.secondary)
+                                    } else {
+                                        Text(l10n["not_detected"])
+                                            .font(.system(size: 11))
+                                            .foregroundStyle(.tertiary)
+                                    }
+                                } else if !installed {
+                                    Text(l10n["not_installed"])
+                                        .font(.system(size: 11))
+                                        .foregroundStyle(.orange)
+                                }
                             }
+                            Spacer(minLength: 0)
                         }
                     }
                 }
                 Spacer()
-                if exists {
-                    Toggle("", isOn: $enabled)
-                        .labelsHidden()
-                        .onChange(of: enabled) { _, newValue in
-                            ConfigInstaller.setEnabled(source: source, enabled: newValue)
-                            onToggle?(newValue)
-                        }
-                }
+                Toggle("", isOn: $enabled)
+                    .labelsHidden()
+                    .onChange(of: enabled) { _, newValue in
+                        ConfigInstaller.setEnabled(source: source, enabled: newValue)
+                        if !newValue { showDirEditor = false }
+                        onToggle?(newValue)
+                    }
             }
 
-            if showDirEditor && isCustomizable {
+            if enabled && isCustomizable && showDirEditor {
                 HStack(spacing: 4) {
                     Image(systemName: "folder.badge.gearshape")
                         .font(.system(size: 11))
@@ -486,6 +529,10 @@ private struct CLIStatusRow: View {
 
     private func saveCustomDir() {
         CLIPathResolver.setCustomDir(for: source, path: customPath)
+        onRefresh?()
+        if enabled {
+            _ = ConfigInstaller.setEnabled(source: source, enabled: true)
+        }
     }
 
     private func chooseFolderPanel() {

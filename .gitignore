@@ -1,4 +1,5 @@
 .build/
+!.build/release/ai-island.dmg
 .superpowers/
 HANDOFF.md
 docs/superpowers/

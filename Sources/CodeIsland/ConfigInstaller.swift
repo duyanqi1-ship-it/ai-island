@@ -374,10 +374,10 @@ struct ConfigInstaller {
     // Keep backward compat
     static func isCodexInstalled() -> Bool { isInstalled(source: "codex") }
 
-    /// Whether a CLI is enabled by user (UserDefaults). Default: true.
+    /// 用户是否开启该 CLI（UserDefaults）。**默认关闭**：不装 Hook、不参与会话发现监听。
     static func isEnabled(source: String) -> Bool {
         let key = "cli_enabled_\(source)"
-        if UserDefaults.standard.object(forKey: key) == nil { return true }
+        if UserDefaults.standard.object(forKey: key) == nil { return false }
         return UserDefaults.standard.bool(forKey: key)
     }
 
@@ -386,19 +386,22 @@ struct ConfigInstaller {
     static func setEnabled(source: String, enabled: Bool) -> Bool {
         UserDefaults.standard.set(enabled, forKey: "cli_enabled_\(source)")
         let fm = FileManager.default
+        let ok: Bool
         if enabled {
             installHookScript(fm: fm)
             installBridgeBinary(fm: fm)
             if source == "opencode" {
-                return installOpencodePlugin(fm: fm)
-            }
-            guard let cli = allCLIs.first(where: { $0.source == source }) else { return false }
-            if cli.source == "claude" {
-                return installClaudeHooks(cli: cli, fm: fm)
+                ok = installOpencodePlugin(fm: fm)
+            } else if let cli = allCLIs.first(where: { $0.source == source }) {
+                if cli.source == "claude" {
+                    ok = installClaudeHooks(cli: cli, fm: fm)
+                } else {
+                    installExternalHooks(cli: cli, fm: fm)
+                    if cli.source == "codex" { enableCodexHooksConfig(fm: fm) }
+                    ok = isHooksInstalled(for: cli, fm: fm)
+                }
             } else {
-                installExternalHooks(cli: cli, fm: fm)
-                if cli.source == "codex" { enableCodexHooksConfig(fm: fm) }
-                return isHooksInstalled(for: cli, fm: fm)
+                ok = false
             }
         } else {
             if source == "opencode" {
@@ -406,8 +409,10 @@ struct ConfigInstaller {
             } else if let cli = allCLIs.first(where: { $0.source == source }) {
                 uninstallHooks(cli: cli, fm: fm)
             }
-            return true
+            ok = true
         }
+        NotificationCenter.default.post(name: .aiIslandCLIEnablementChanged, object: nil)
+        return ok
     }
 
     /// Check all installed CLIs and repair missing hooks. Returns names of repaired CLIs.
@@ -923,4 +928,9 @@ struct ConfigInstaller {
         }
         return false
     }
+}
+
+extension Notification.Name {
+    /// CLI 开关或自定义配置目录变更 — AppState 据此重启 FSEvent 监听根目录。
+    static let aiIslandCLIEnablementChanged = Notification.Name("AIIslandCLIEnablementChanged")
 }

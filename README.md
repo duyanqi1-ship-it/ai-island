@@ -36,7 +36,7 @@ It connects to **9 AI coding tools** via Unix socket IPC, displaying session sta
 - **One-click jump** — Click a session to jump to its terminal tab or IDE window
 - **Smart suppress** — Tab-level terminal detection: only suppresses notifications when you're looking at the specific session tab, not just the terminal app
 - **Sound effects** — Optional 8-bit sound notifications for session events
-- **Auto hook install** — Automatically configures hooks for all detected CLI tools, with auto-repair and version tracking
+- **Per-tool Hooks** — Each CLI is **off by default**; turn one on to install hooks, discover sessions under its path, and watch that root. Optional custom data directory (otherwise the app shows and uses the default path). **Off** = no file watching for that tool.
 - **Bilingual UI** — English and Chinese, auto-detects system language
 - **Multi-display** — Works with external monitors, auto-detects notch displays
 
@@ -356,7 +356,8 @@ ls -la ~/.claude/hooks/ai-island-bridge
 |---------|----------|
 | App doesn't appear | It's a menu bar agent — look for the icon in the menu bar, not the Dock |
 | "Cannot be opened" warning | System Settings → Privacy & Security → Open Anyway |
-| Hooks not working | Settings → Hooks tab → Reinstall, or restart the AI tool |
+| Hooks not working | Settings → Hooks: turn the tool **on**, then Reinstall; or restart the AI tool |
+| No sessions for a tool | Enable that tool’s toggle on Hooks; if data lives elsewhere, set a custom directory |
 | No notch panel | Ensure running on a MacBook with notch, or check Settings → General → Display |
 | Build fails on Xcode 14 | Requires Xcode 15+ (Swift 5.9) |
 | `swift build` fails | Run `xcode-select --install` and ensure Xcode CLT is current |
@@ -403,7 +404,7 @@ The app provides a 7-tab settings panel:
 - **Appearance** — Panel height, font size, AI reply lines
 - **Mascots** — Preview all pixel-art characters and their animations
 - **Sound** — 8-bit sound effects for session events
-- **Hooks** — View CLI installation status, reinstall or uninstall hooks
+- **Hooks** — Per-tool on/off (default off), optional custom session directory, reinstall/uninstall; only enabled tools are watched for discovery
 - **About** — Version info and links
 
 ## Requirements
