@@ -14,11 +14,11 @@ REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BUILD_DIR="$REPO_ROOT/.build"
 RELEASE_DIR="$BUILD_DIR/release"
 STAGING_DIR="$BUILD_DIR/dmg-staging"
-APP_DIR="$STAGING_DIR/CodeIsland.app"
+APP_DIR="$STAGING_DIR/ai-island.app"
 CONTENTS_DIR="$APP_DIR/Contents"
-OUTPUT_DMG="$BUILD_DIR/CodeIsland.dmg"
+OUTPUT_DMG="$BUILD_DIR/ai-island.dmg"
 
-echo "==> Building CodeIsland ${VERSION} (universal)"
+echo "==> Building ai-island ${VERSION} (universal)"
 
 # Build for both architectures
 cd "$REPO_ROOT"
@@ -37,10 +37,10 @@ mkdir -p "$CONTENTS_DIR/Helpers"
 mkdir -p "$CONTENTS_DIR/Resources"
 
 # Create universal binaries
-lipo -create "$ARM_DIR/CodeIsland" "$X86_DIR/CodeIsland" \
-     -output "$CONTENTS_DIR/MacOS/CodeIsland"
-lipo -create "$ARM_DIR/codeisland-bridge" "$X86_DIR/codeisland-bridge" \
-     -output "$CONTENTS_DIR/Helpers/codeisland-bridge"
+lipo -create "$ARM_DIR/AIIsland" "$X86_DIR/AIIsland" \
+     -output "$CONTENTS_DIR/MacOS/AIIsland"
+lipo -create "$ARM_DIR/ai-island-bridge" "$X86_DIR/ai-island-bridge" \
+     -output "$CONTENTS_DIR/Helpers/ai-island-bridge"
 
 # Write Info.plist (use the root Info.plist as base, update version)
 CURRENT_VER=$(defaults read "$REPO_ROOT/Info.plist" CFBundleShortVersionString)
@@ -75,8 +75,8 @@ echo "==> App bundle assembled at $APP_DIR"
 # Without Developer ID signing + notarization, macOS Gatekeeper will block
 # apps downloaded from the internet ("damaged" / "unidentified developer").
 #
-# Workaround for users: run  xattr -cr /Applications/CodeIsland.app
-# Or install via Homebrew:  brew install wxtsky/tap/codeisland
+# Workaround for users: run  xattr -cr /Applications/ai-island.app
+# Or install via Homebrew when you publish a cask (example): brew install --cask ai-island
 #
 # To enable signing, uncomment below and set your credentials:
 # ---------------------------------------------------------------------------
@@ -84,7 +84,7 @@ echo "==> App bundle assembled at $APP_DIR"
 # SIGNING_IDENTITY="Developer ID Application: Your Name (${TEAM_ID})"
 #
 # codesign --deep --force --options runtime \
-#     --entitlements "$REPO_ROOT/CodeIsland.entitlements" \
+#     --entitlements "$REPO_ROOT/AIIsland.entitlements" \
 #     --sign "$SIGNING_IDENTITY" \
 #     "$APP_DIR"
 # ---------------------------------------------------------------------------
@@ -95,12 +95,12 @@ echo "==> Creating DMG"
 rm -f "$OUTPUT_DMG"
 
 create-dmg \
-    --volname "CodeIsland ${VERSION}" \
+    --volname "ai-island ${VERSION}" \
     --window-pos 200 120 \
     --window-size 600 400 \
     --icon-size 100 \
-    --icon "CodeIsland.app" 175 190 \
-    --hide-extension "CodeIsland.app" \
+    --icon "ai-island.app" 175 190 \
+    --hide-extension "ai-island.app" \
     --app-drop-link 425 190 \
     "$OUTPUT_DMG" \
     "$STAGING_DIR/"
@@ -108,7 +108,7 @@ create-dmg \
 # ---------------------------------------------------------------------------
 # Notarization (uncomment after Developer ID signing)
 # ---------------------------------------------------------------------------
-# BUNDLE_ID="com.codeisland.app"
+# BUNDLE_ID="com.aiisland.app"
 # APPLE_ID="your@apple.id"
 # APP_PASSWORD="xxxx-xxxx-xxxx-xxxx"  # app-specific password
 #

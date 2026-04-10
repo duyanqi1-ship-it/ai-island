@@ -1,5 +1,5 @@
 import SwiftUI
-import CodeIslandCore
+import AIIslandCore
 
 /// RobotView — Custom pixel-art robot mascot.
 /// Square head + antenna + LED eyes + rectangular body + short legs.

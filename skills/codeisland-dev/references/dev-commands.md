@@ -10,22 +10,22 @@ swift build
 swift build -c release
 
 # 构建单个 target
-swift build --target CodeIslandCore
-swift build --target codeisland-bridge
+swift build --target AIIslandCore
+swift build --target ai-island-bridge
 ```
 
 ## 运行
 
 ```bash
 # 直接运行可执行文件
-swift run CodeIsland
+swift run AIIsland
 
 # 先构建再打开 App Bundle
 swift build
-open .build/debug/CodeIsland.app
+open .build/debug/AIIsland.app
 
 # 先杀进程再重启
-pkill -x CodeIsland; swift build && open .build/debug/CodeIsland.app
+pkill -x AIIsland; swift build && open .build/debug/AIIsland.app
 ```
 
 ## 测试
@@ -35,8 +35,8 @@ pkill -x CodeIsland; swift build && open .build/debug/CodeIsland.app
 swift test
 
 # 按测试目标运行
-swift test --filter CodeIslandCoreTests
-swift test --filter CodeIslandTests
+swift test --filter AIIslandCoreTests
+swift test --filter AIIslandTests
 
 # 按测试类运行
 swift test --filter ChatMessageTextFormatterTests
@@ -50,10 +50,10 @@ swift test -v
 
 ```bash
 # 查看 Unix socket
-ls -l /tmp/codeisland.sock
+ls -l /tmp/ai-island-$(id -u).sock
 
 # 手动发送测试事件
-echo '{"type":"SessionStart","sessionId":"test-123","source":"claude","cwd":"/tmp"}' | nc -U /tmp/codeisland.sock
+echo '{"type":"SessionStart","sessionId":"test-123","source":"claude","cwd":"/tmp"}' | nc -U /tmp/ai-island-$(id -u).sock
 ```
 
 ## 环境检查

@@ -1,5 +1,5 @@
 import SwiftUI
-import CodeIslandCore
+import AIIslandCore
 
 /// 绿色像素喷火龙 — 按 `AgentStatus` 切换动作（空闲 / 干活 / 等待）。
 /// 单路 `TimelineView`，刷新间隔略慢于旧吉祥物，减轻 CPU。

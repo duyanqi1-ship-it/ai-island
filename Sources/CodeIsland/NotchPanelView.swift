@@ -1,5 +1,5 @@
 import SwiftUI
-import CodeIslandCore
+import AIIslandCore
 
 struct NotchPanelView: View {
     var appState: AppState

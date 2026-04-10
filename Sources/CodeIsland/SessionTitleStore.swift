@@ -1,5 +1,5 @@
 import Foundation
-import CodeIslandCore
+import AIIslandCore
 
 struct ResolvedSessionTitle: Sendable, Equatable {
     let title: String

@@ -1,5 +1,5 @@
 import XCTest
-@testable import CodeIsland
+@testable import AIIsland
 
 final class SessionTitleStoreTests: XCTestCase {
     func testCodexThreadNameLookupReturnsLatestMatchingTitle() throws {

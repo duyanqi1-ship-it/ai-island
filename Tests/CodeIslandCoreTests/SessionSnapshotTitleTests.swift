@@ -1,5 +1,5 @@
 import XCTest
-@testable import CodeIslandCore
+@testable import AIIslandCore
 
 final class SessionSnapshotTitleTests: XCTestCase {
     func testDisplayTitlePrefersProviderSessionTitle() {
@@ -23,9 +23,9 @@ final class SessionSnapshotTitleTests: XCTestCase {
 
     func testProjectDisplayNameStillUsesFolderName() {
         var snapshot = SessionSnapshot()
-        snapshot.cwd = "/Users/wangnov/CodeIsland"
+        snapshot.cwd = "/Users/wangnov/MyProject"
 
-        XCTAssertEqual(snapshot.projectDisplayName, "CodeIsland")
+        XCTAssertEqual(snapshot.projectDisplayName, "MyProject")
     }
 
     func testDisplaySessionIdPrefersProviderSessionId() {
@@ -49,13 +49,13 @@ final class SessionSnapshotTitleTests: XCTestCase {
 
     func testSessionTitleAssignmentDoesNotOverwriteProjectDisplayName() {
         var snapshot = SessionSnapshot()
-        snapshot.cwd = "/Users/wangnov/CodeIsland"
+        snapshot.cwd = "/Users/wangnov/MyProject"
         snapshot.sessionTitle = "查看图标bug和窗口大小bug解法"
 
         XCTAssertEqual(
             snapshot.displayTitle(sessionId: "019d6331-3593-7b53-9513-c1dd25d708b0"),
             "查看图标bug和窗口大小bug解法"
         )
-        XCTAssertEqual(snapshot.projectDisplayName, "CodeIsland")
+        XCTAssertEqual(snapshot.projectDisplayName, "MyProject")
     }
 }

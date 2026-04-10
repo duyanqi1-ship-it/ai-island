@@ -1,5 +1,5 @@
 import SwiftUI
-import CodeIslandCore
+import AIIslandCore
 
 /// DroidBot — Factory/Droid mascot, pixel-art industrial robot.
 /// Rust orange #D56A26 on warm brown-black #161413. Mechanical/factory aesthetic.

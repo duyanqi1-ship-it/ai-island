@@ -1,9 +1,9 @@
 import Foundation
 import Network
 import os.log
-import CodeIslandCore
+import AIIslandCore
 
-private let log = Logger(subsystem: "com.codeisland", category: "HookServer")
+private let log = Logger(subsystem: "com.aiisland.app", category: "HookServer")
 
 @MainActor
 class HookServer {
@@ -189,7 +189,7 @@ class HookServer {
     ///
     /// Previously this used `connection.receive(min:1, max:1)` which triggered on EOF.
     /// But the bridge always does `shutdown(SHUT_WR)` after sending the request (see
-    /// CodeIslandBridge/main.swift), which produces an immediate EOF on the read side.
+    /// ai-island-bridge (main.swift), which produces an immediate EOF on the read side.
     /// That caused every PermissionRequest to be auto-drained as `deny` before the UI
     /// card was even visible. We now rely on `stateUpdateHandler` transitioning to
     /// `cancelled`/`failed` — which only happens on real socket teardown, not half-close.

@@ -3,7 +3,7 @@
   AI灵动岛 · AI Dynamic Island
 </h1>
 <p align="center">
-  <b>MacBook 刘海区实时 AI 编码 Agent 状态 — 基于开源 CodeIsland 的定制分支</b><br>
+  <b>MacBook 刘海区实时 AI 编码 Agent 状态（AIIsland / ai-island）</b><br>
   <a href="#安装">安装</a> •
   <a href="#功能特性">功能</a> •
   <a href="#支持的工具">支持的工具</a> •
@@ -19,7 +19,7 @@
 
 ## 这是什么应用？
 
-**AI灵动岛**是面向用户显示的产品名（英文界面为 **AI Dynamic Island**）。它住在 MacBook 刘海区域，实时展示 AI 编码 Agent 的工作状态。为兼容已有 Hook 与 `~/.codeisland` 数据，Swift 包名与 socket 路径仍使用 **CodeIsland** 这一内部名。
+**AI灵动岛**（英文界面 **AI Dynamic Island**）为显示名。Swift 包名为 **AIIsland**；会话持久化在 **`~/.ai-island`**，Unix socket 为 **`/tmp/ai-island-<uid>.sock`**，Hook 使用 **`~/.claude/hooks/ai-island-hook.sh`** 与 **`ai-island-bridge`**。可用环境变量 **`AI_ISLAND_SOCKET_PATH`** 覆盖 socket。
 
 通过 Unix socket IPC 连接 **9 种 AI 编码工具**，在刘海面板中展示会话状态、工具调用、权限请求等；可选绿色像素喷火龙 **Pyro** 或自选图片作为吉祥物。
 
@@ -60,14 +60,14 @@
 
 ```bash
 brew tap wxtsky/tap
-brew install --cask codeisland
+brew install --cask ai-island
 ```
 
 ### 手动下载
 
 1. 前往 [Releases](https://github.com/wxtsky/CodeIsland/releases) 页面
 2. 下载发行版 DMG（上游可能仍命名为 `CodeIsland.dmg`）
-3. 打开 DMG，将 `.app` 拖入「应用程序」（本仓库 `./build.sh` 产出为 **`AI灵动岛.app`**）
+3. 打开 DMG，将 **`ai-island.app`** 拖入「应用程序」（升级时请删掉旧版 `.app` 再拖入）
 4. 启动应用后会自动为检测到的 AI 工具安装 hooks
 
 > **提示：** 首次启动时 macOS 可能弹出安全提示，前往 **系统设置 → 隐私与安全性** 点击 **仍要打开** 即可。
@@ -81,11 +81,13 @@ git clone https://github.com/wxtsky/CodeIsland.git
 cd CodeIsland
 
 # 开发模式（debug 构建 + 启动）
-swift build && open .build/debug/CodeIsland.app
+swift build && open .build/debug/AIIsland.app
 
 # 发布模式（通用二进制：Apple Silicon + Intel）
+# 默认同时生成 .app 与 .build/release/ai-island.dmg（系统 hdiutil，无需 create-dmg），DMG 可拷到其他 Mac 安装
 ./build.sh
-open .build/release/AI灵动岛.app
+open .build/release/ai-island.app
+# 或: open .build/release/ai-island.dmg
 ```
 
 ## 工作原理
@@ -93,19 +95,19 @@ open .build/release/AI灵动岛.app
 ```
 AI 工具 (Claude/Codex/Gemini/Cursor/...)
   → 触发 Hook 事件
-    → codeisland-bridge（原生 Swift 二进制，约 86KB）
-      → Unix socket → /tmp/codeisland-<uid>.sock
-        → CodeIsland 接收事件
+    → ai-island-bridge（原生 Swift 二进制，约 86KB）
+      → Unix socket → /tmp/ai-island-<uid>.sock
+        → AIIsland 接收事件
           → 实时更新 UI
 ```
 
-CodeIsland 在每个 AI 工具的配置中安装轻量级 hooks。当工具触发事件（会话开始、工具调用、权限请求等）时，hook 通过 Unix socket 发送 JSON 消息。CodeIsland 监听此 socket 并即时更新刘海面板。
+本应用在各 AI 工具配置中安装轻量 hooks；事件经 Unix socket 的 JSON 传到应用并更新刘海面板。
 
 **OpenCode** 使用 JS 插件直接连接 socket，无需 bridge 二进制。
 
 ## 设置
 
-CodeIsland 提供 7 个标签页的设置面板：
+设置面板共 7 个标签页：
 
 - **通用** — 语言、登录时启动、显示器选择
 - **行为** — 自动隐藏、智能抑制、会话清理

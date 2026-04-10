@@ -2,9 +2,9 @@ import SwiftUI
 import CoreServices
 import os.log
 import SQLite3
-import CodeIslandCore
+import AIIslandCore
 
-private let log = Logger(subsystem: "com.codeisland", category: "AppState")
+private let log = Logger(subsystem: "com.aiisland.app", category: "AppState")
 
 struct ProcessIdentity: Equatable {
     let pid: pid_t

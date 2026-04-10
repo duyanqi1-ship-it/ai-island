@@ -1,5 +1,5 @@
 import SwiftUI
-import CodeIslandCore
+import AIIslandCore
 
 /// Gemini — Google Gemini CLI mascot, four-pointed sparkle star.
 /// Blue→Purple→Rose gradient (#4796E4 → #847ACE → #C3677F).

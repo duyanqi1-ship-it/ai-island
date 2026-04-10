@@ -5,7 +5,7 @@ import os.log
 @MainActor
 final class UpdateChecker: ObservableObject {
     static let shared = UpdateChecker()
-    private static let log = Logger(subsystem: "com.codeisland", category: "UpdateChecker")
+    private static let log = Logger(subsystem: "com.aiisland.app", category: "UpdateChecker")
     private let repo = "wxtsky/CodeIsland"
 
     @Published var isDownloading = false
@@ -194,7 +194,7 @@ final class UpdateChecker: ObservableObject {
         defer { isDownloading = false }
 
         let tempDir = NSTemporaryDirectory()
-        let dmgPath = tempDir + "AILDD-update.dmg"
+        let dmgPath = tempDir + "ai-island-update.dmg"
         let mountPoint = "/tmp/ai-dynamic-island-update-mount"
 
         do {

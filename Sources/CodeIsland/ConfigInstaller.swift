@@ -3,8 +3,8 @@ import Foundation
 // MARK: - Hook Identifiers
 
 private enum HookId {
-    static let current = "codeisland"
-    static let legacyNames = ["vibenotch", "vibe-island", "vibeisland"]
+    static let current = "ai-island"
+    static let legacyNames = ["codeisland", "vibenotch", "vibe-island", "vibeisland"]
     static func isOurs(_ s: String) -> Bool {
         let lower = s.lowercased()
         return lower.contains(current) || legacyNames.contains(where: lower.contains)
@@ -51,10 +51,10 @@ struct CLIConfig {
 
 struct ConfigInstaller {
     private static var hooksDir: String { CLIPathResolver.baseDir(for: "claude") + "/hooks" }
-    private static var bridgePath: String { hooksDir + "/codeisland-bridge" }
-    private static var hookScriptPath: String { hooksDir + "/codeisland-hook.sh" }
-    private static var hookCommand: String { hooksDir + "/codeisland-hook.sh" }
-    private static var bridgeCommand: String { hooksDir + "/codeisland-bridge" }
+    private static var bridgePath: String { hooksDir + "/ai-island-bridge" }
+    private static var hookScriptPath: String { hooksDir + "/ai-island-hook.sh" }
+    private static var hookCommand: String { hooksDir + "/ai-island-hook.sh" }
+    private static var bridgeCommand: String { hooksDir + "/ai-island-bridge" }
 
     // MARK: - All supported CLIs
 
@@ -186,7 +186,7 @@ struct ConfigInstaller {
         // GitHub Copilot CLI
         CLIConfig(
             name: "Copilot", source: "copilot",
-            configPath: ".copilot/hooks/codeisland.json", configKey: "hooks",
+            configPath: ".copilot/hooks/ai-island.json", configKey: "hooks",
             format: .copilot,
             events: [
                 ("sessionStart", 5, false),
@@ -205,18 +205,18 @@ struct ConfigInstaller {
     }
 
     /// Hook script version — bump this when the script template changes
-    private static let hookScriptVersion = 5
+    private static let hookScriptVersion = 6
 
     /// Hook script for Claude Code (dispatcher: bridge binary → nc fallback)
     private static var hookScript: String { """
         #!/bin/bash
-        # CodeIsland hook v\(hookScriptVersion) — native bridge with shell fallback
+        # AIIsland hook v\(hookScriptVersion) — native bridge with shell fallback
         BRIDGE="\(bridgePath)"
         if [ -x "$BRIDGE" ]; then
           exec "$BRIDGE" "$@"
         fi
         # Fallback: original shell approach (no binary installed yet)
-        SOCK="/tmp/codeisland-$(id -u).sock"
+        SOCK="/tmp/ai-island-$(id -u).sock"
         [ -S "$SOCK" ] || exit 0
         INPUT=$(cat)
         _ITERM_GUID="${ITERM_SESSION_ID##*:}"
@@ -233,13 +233,77 @@ struct ConfigInstaller {
     // MARK: - OpenCode plugin paths (resolved via CLIPathResolver)
 
     private static var opencodePluginDir: String { CLIPathResolver.baseDir(for: "opencode") + "/plugins" }
-    private static var opencodePluginPath: String { opencodePluginDir + "/codeisland.js" }
+    private static var opencodePluginPath: String { opencodePluginDir + "/ai-island.js" }
     private static var opencodeConfigPath: String { CLIPathResolver.baseDir(for: "opencode") + "/config.json" }
+
+    /// OpenCode `config.json` 里 `plugin` 数组：标准化 file URL，避免 `file://.../a.js` 与带 `./` 的重复注册多条。
+    private static func opencodePluginFileRef(forPath path: String) -> String {
+        let std = (path as NSString).standardizingPath
+        return URL(fileURLWithPath: std).absoluteString
+    }
+
+    private static var canonicalOpencodePluginPath: String {
+        (opencodePluginPath as NSString).standardizingPath
+    }
+
+    private static func opencodePluginPath(fromPluginRef ref: String) -> String? {
+        guard let url = URL(string: ref), url.isFileURL else { return nil }
+        return (url.path as NSString).standardizingPath
+    }
+
+    /// 是否指向本应用安装的 OpenCode 插件文件（同一路径，不同 URL 写法视为同一项）
+    private static func isOurOpencodePluginRef(_ ref: String) -> Bool {
+        guard let p = opencodePluginPath(fromPluginRef: ref) else { return false }
+        return p == canonicalOpencodePluginPath
+    }
+
+    /// 安装/卸载时要清掉的条目：旧 vibe、历史文件名、以及当前插件路径（去重用）
+    private static func shouldRemoveOpencodePluginRef(_ ref: String) -> Bool {
+        if ref.contains("vibe-island") { return true }
+        if ref.contains("codeisland-opencode.js") { return true }
+        if ref.contains("/plugins/codeisland.js") { return true }
+        return isOurOpencodePluginRef(ref)
+    }
+
+    private static func dedupeStringsPreservingOrder(_ items: [String]) -> [String] {
+        var seen = Set<String>()
+        return items.filter { seen.insert($0).inserted }
+    }
+
+    /// 清理旧版 CodeIsland 在 ~/.claude/hooks、Copilot、OpenCode 插件路径下的文件名，避免与新版并存。
+    private static func removeLegacyHookArtifacts(fm: FileManager) {
+        let dir = hooksDir
+        for name in ["codeisland-hook.sh", "codeisland-bridge"] {
+            let p = "\(dir)/\(name)"
+            if fm.fileExists(atPath: p) { try? fm.removeItem(atPath: p) }
+        }
+
+        let legacyCopilot = NSHomeDirectory() + "/.copilot/hooks/codeisland.json"
+        if fm.fileExists(atPath: legacyCopilot),
+           var root = parseJSONFile(at: legacyCopilot, fm: fm) {
+            if var hooks = root["hooks"] as? [String: Any] {
+                hooks = removeManagedHookEntries(from: hooks)
+                root["hooks"] = hooks.isEmpty ? nil : hooks
+            }
+            if let data = try? JSONSerialization.data(withJSONObject: root, options: [.prettyPrinted, .sortedKeys]) {
+                fm.createFile(atPath: legacyCopilot, contents: data)
+            }
+            if let data = fm.contents(atPath: legacyCopilot),
+               let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+               obj.isEmpty || (obj["hooks"] as? [String: Any])?.isEmpty == true {
+                try? fm.removeItem(atPath: legacyCopilot)
+            }
+        }
+
+        let legacyOpenCodeJs = opencodePluginDir + "/codeisland.js"
+        if fm.fileExists(atPath: legacyOpenCodeJs) { try? fm.removeItem(atPath: legacyOpenCodeJs) }
+    }
 
     // MARK: - Install / Uninstall
 
     static func install() -> Bool {
         let fm = FileManager.default
+        removeLegacyHookArtifacts(fm: fm)
 
         // Ensure hooks directory
         let hookDir = (hookScriptPath as NSString).deletingLastPathComponent
@@ -737,7 +801,7 @@ struct ConfigInstaller {
             if let existing = fm.contents(atPath: hookScriptPath),
                let str = String(data: existing, encoding: .utf8) {
                 // Update if script doesn't contain bridge dispatcher OR version is outdated
-                let hasCurrentVersion = str.contains("# CodeIsland hook v\(hookScriptVersion)")
+                let hasCurrentVersion = str.contains("# AIIsland hook v\(hookScriptVersion)")
                 needsUpdate = !hasCurrentVersion
             } else {
                 needsUpdate = true
@@ -755,8 +819,8 @@ struct ConfigInstaller {
         guard let execPath = Bundle.main.executablePath else { return }
         let execDir = (execPath as NSString).deletingLastPathComponent
         let contentsDir = (execDir as NSString).deletingLastPathComponent
-        var srcPath = contentsDir + "/Helpers/codeisland-bridge"
-        if !fm.fileExists(atPath: srcPath) { srcPath = execDir + "/codeisland-bridge" }
+        var srcPath = contentsDir + "/Helpers/ai-island-bridge"
+        if !fm.fileExists(atPath: srcPath) { srcPath = execDir + "/ai-island-bridge" }
         guard fm.fileExists(atPath: srcPath) else { return }
 
         // Atomic replace: copy to temp file first, then rename (overwrites atomically)
@@ -788,10 +852,10 @@ struct ConfigInstaller {
     /// The JS plugin source — embedded as resource or bundled alongside
     private static func opencodePluginSource() -> String? {
         // Try SPM resource bundle (where build actually places it)
-        if let url = Bundle.appModule.url(forResource: "codeisland-opencode", withExtension: "js", subdirectory: "Resources"),
+        if let url = Bundle.appModule.url(forResource: "ai-island-opencode", withExtension: "js", subdirectory: "Resources"),
            let src = try? String(contentsOf: url) { return src }
         // Fallback: try without subdirectory
-        if let url = Bundle.appModule.url(forResource: "codeisland-opencode", withExtension: "js"),
+        if let url = Bundle.appModule.url(forResource: "ai-island-opencode", withExtension: "js"),
            let src = try? String(contentsOf: url) { return src }
         return nil
     }
@@ -811,17 +875,17 @@ struct ConfigInstaller {
         try? fm.createDirectory(atPath: opencodePluginDir, withIntermediateDirectories: true)
         guard fm.createFile(atPath: opencodePluginPath, contents: Data(source.utf8)) else { return false }
 
-        // Register in opencode config.json
-        let pluginRef = "file://\(opencodePluginPath)"
+        // Register in opencode config.json（去掉历史/路径变体，只保留一条，避免多次启动后 plugin 数组堆重复项）
+        let pluginRef = opencodePluginFileRef(forPath: opencodePluginPath)
         var config: [String: Any] = [:]
         if let data = fm.contents(atPath: opencodeConfigPath),
            let parsed = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
             config = parsed
         }
         var plugins = config["plugin"] as? [String] ?? []
-        // Remove old vibe-island entries and any stale codeisland entries
-        plugins.removeAll { $0.contains("vibe-island") || $0.contains(HookId.current) }
-        plugins.append(pluginRef)
+        plugins.removeAll { shouldRemoveOpencodePluginRef($0) }
+        if !plugins.contains(pluginRef) { plugins.append(pluginRef) }
+        plugins = dedupeStringsPreservingOrder(plugins)
         config["plugin"] = plugins
         if let data = try? JSONSerialization.data(withJSONObject: config, options: [.prettyPrinted, .sortedKeys]) {
             fm.createFile(atPath: opencodeConfigPath, contents: data)
@@ -835,14 +899,15 @@ struct ConfigInstaller {
         guard let data = fm.contents(atPath: opencodeConfigPath),
               var config = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               var plugins = config["plugin"] as? [String] else { return }
-        plugins.removeAll { $0.contains(HookId.current) }
+        plugins.removeAll { shouldRemoveOpencodePluginRef($0) }
+        plugins = dedupeStringsPreservingOrder(plugins)
         config["plugin"] = plugins.isEmpty ? nil : plugins
         if let data = try? JSONSerialization.data(withJSONObject: config, options: [.prettyPrinted, .sortedKeys]) {
             fm.createFile(atPath: opencodeConfigPath, contents: data)
         }
     }
 
-    /// Current OpenCode plugin version — bump when codeisland-opencode.js changes
+    /// Current OpenCode plugin version — bump when ai-island-opencode.js changes
     private static let opencodePluginVersion = "v2"
 
     private static func isOpencodePluginInstalled(fm: FileManager) -> Bool {
@@ -850,7 +915,7 @@ struct ConfigInstaller {
               let data = fm.contents(atPath: opencodeConfigPath),
               let config = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let plugins = config["plugin"] as? [String] else { return false }
-        guard plugins.contains(where: { $0.contains(HookId.current) }) else { return false }
+        guard plugins.contains(where: { isOurOpencodePluginRef($0) }) else { return false }
         // Check version: if installed plugin is outdated, report as not installed to trigger update
         if let existing = fm.contents(atPath: opencodePluginPath),
            let str = String(data: existing, encoding: .utf8) {

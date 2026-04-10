@@ -1,15 +1,15 @@
-# CodeIsland 代码地图
+# AIIsland 代码地图
 
 ## 关键目标
 
-- `CodeIsland`：主应用（UI、状态、Hook 服务、设置）。
-- `CodeIslandCore`：共享核心逻辑（模型、事件归一化、快照、socket 路径）。
-- `codeisland-bridge`：桥接可执行文件。
+- `AIIsland`：主应用（UI、状态、Hook 服务、设置）。
+- `AIIslandCore`：共享核心逻辑（模型、事件归一化、快照、socket 路径）。
+- `ai-island-bridge`：桥接可执行文件。
 
 ## 关键目录
 
 - `Sources/CodeIsland/`
-  - `CodeIslandApp.swift`：应用入口。
+  - `AIIslandApp.swift`：应用入口。
   - `AppState.swift`：核心状态容器。
   - `HookServer.swift`：IPC 事件入口。
   - `PanelWindowController.swift`、`NotchPanelView.swift`：面板与展示逻辑。

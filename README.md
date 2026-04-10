@@ -3,7 +3,7 @@
   AI Dynamic Island · AI灵动岛
 </h1>
 <p align="center">
-  <b>Real-time AI coding agent status in your MacBook notch — fork of the open-source CodeIsland project</b><br>
+  <b>Real-time AI coding agent status in your MacBook notch (AIIsland / ai-island)</b><br>
   <a href="#installation">Install</a> •
   <a href="#features">Features</a> •
   <a href="#supported-tools">Supported Tools</a> •
@@ -19,7 +19,7 @@
 
 ## What is this app?
 
-**AI灵动岛** (shown in English as **AI Dynamic Island**) is the user-facing name of this fork. It lives in your MacBook's notch and shows what your AI coding agents are doing in real time. Internally the Swift package and Unix socket paths still use the **CodeIsland** name so existing hooks and `~/.codeisland` data stay compatible.
+**AI灵动岛** (English UI: **AI Dynamic Island**) is the display name. The Swift package is **AIIsland**; persistence lives under **`~/.ai-island`**, the Unix socket is **`/tmp/ai-island-<uid>.sock`**, and CLI hooks use **`~/.claude/hooks/ai-island-hook.sh`** plus **`ai-island-bridge`**. Override the socket with env **`AI_ISLAND_SOCKET_PATH`** if needed.
 
 It connects to **9 AI coding tools** via Unix socket IPC, displaying session status, tool calls, permission requests, and more — in a compact, pixel-art styled panel (including an optional green pixel dragon mascot).
 
@@ -60,14 +60,14 @@ It connects to **9 AI coding tools** via Unix socket IPC, displaying session sta
 
 ```bash
 brew tap wxtsky/tap
-brew install --cask codeisland
+brew install --cask ai-island
 ```
 
 ### Manual Download
 
 1. Go to [Releases](https://github.com/wxtsky/CodeIsland/releases)
 2. Download the release DMG (upstream may be named `CodeIsland.dmg`)
-3. Open the DMG and drag the `.app` into Applications (this repo’s `./build.sh` produces **`AI灵动岛.app`**)
+3. Open the DMG and drag **`ai-island.app`** into Applications (`./build.sh` produces this bundle; remove older copies if upgrading)
 4. Launch the app — it will automatically install hooks for all detected AI tools
 
 > **Note:** On first launch, macOS may show a security warning. Go to **System Settings → Privacy & Security** and click **Open Anyway**.
@@ -81,11 +81,11 @@ git clone https://github.com/wxtsky/CodeIsland.git
 cd CodeIsland
 
 # Development (debug build + launch)
-swift build && open .build/debug/CodeIsland.app
+swift build && open .build/debug/AIIsland.app
 
 # Release (universal binary: Apple Silicon + Intel)
 ./build.sh
-open .build/release/AI灵动岛.app
+open .build/release/ai-island.app
 ```
 
 ---
@@ -109,16 +109,16 @@ xcode-select --install
 ### Project Structure
 
 ```
-CodeIsland/
-├── Package.swift                    # SPM package definition (swift-tools-version: 5.9)
+AIIsland/ (repo folder may still be named CodeIsland on disk)
+├── Package.swift                    # SPM package `AIIsland` (swift-tools-version: 5.9)
 ├── Info.plist                       # App bundle metadata (version, permissions)
-├── CodeIsland.entitlements          # App sandbox entitlements (AppleEvents)
+├── AIIsland.entitlements            # App sandbox entitlements (AppleEvents)
 ├── build.sh                         # Release build script (universal binary + signing)
 ├── Assets.xcassets/                 # App icon assets
 ├── AppIcon.icon/                    # App icon source
 ├── Sources/
-│   ├── CodeIsland/                  # Main app target (37 Swift files)
-│   │   ├── CodeIslandApp.swift      # App entry point (@main)
+│   ├── CodeIsland/                  # Main app sources (SPM target `AIIsland`)
+│   │   ├── AIIslandApp.swift        # App entry point (@main)
 │   │   ├── AppDelegate.swift        # NSApplicationDelegate lifecycle
 │   │   ├── AppState.swift           # Centralized state management (@Observable)
 │   │   ├── HookServer.swift         # Unix socket server for hook events
@@ -136,13 +136,13 @@ CodeIsland/
 │   │   ├── L10n.swift               # i18n (English/Chinese)
 │   │   ├── *View.swift              # Pixel mascot views (Claude, Codex, Gemini...)
 │   │   └── Resources/              # Bundled assets (sounds, icons, JS plugin)
-│   ├── CodeIslandCore/              # Shared core library
+│   ├── CodeIslandCore/              # Shared core library (target `AIIslandCore`)
 │   │   ├── Models.swift             # Shared data models
 │   │   ├── EventNormalizer.swift    # Hook event parsing
 │   │   ├── SessionSnapshot.swift    # Session state snapshots
 │   │   ├── ChatMessageTextFormatter.swift  # Message formatting
 │   │   └── SocketPath.swift         # Unix socket path resolution
-│   └── CodeIslandBridge/            # CLI bridge binary (~86KB)
+│   └── CodeIslandBridge/            # CLI bridge binary `ai-island-bridge` (~86KB)
 │       └── main.swift               # Bridge entry point
 └── Tests/
     ├── CodeIslandCoreTests/         # Core library tests
@@ -168,14 +168,14 @@ open CodeIsland.xcodeproj
 
 After opening in Xcode:
 
-1. **Select Scheme** — Choose `CodeIsland` from the scheme selector (top-left dropdown)
+1. **Select Scheme** — Choose `AIIsland` from the scheme selector (top-left dropdown)
 2. **Select Target** — Ensure "My Mac" is selected as the run destination
 3. **Build Settings** — Xcode reads from `Package.swift`, no manual configuration needed
 
 Available schemes:
-- `CodeIsland` — Main app (run this for development)
-- `codeisland-bridge` — CLI bridge binary
-- `CodeIslandCore` — Core shared library
+- `AIIsland` — Main app (run this for development)
+- `ai-island-bridge` — CLI bridge binary
+- `AIIslandCore` — Core shared library
 
 #### Run & Debug in Xcode
 
@@ -212,22 +212,22 @@ swift build
 swift build -c release
 
 # Build specific target
-swift build --target CodeIslandCore
-swift build --target codeisland-bridge
+swift build --target AIIslandCore
+swift build --target ai-island-bridge
 ```
 
 #### Run
 
 ```bash
 # Run debug build directly
-swift run CodeIsland
+swift run AIIsland
 
 # Or build first, then launch the .app bundle
 swift build
-open .build/debug/CodeIsland.app
+open .build/debug/AIIsland.app
 
 # Kill existing instance before re-launching
-pkill -x CodeIsland; swift build && open .build/debug/CodeIsland.app
+pkill -x AIIsland; swift build && open .build/debug/AIIsland.app
 ```
 
 #### Test
@@ -237,8 +237,8 @@ pkill -x CodeIsland; swift build && open .build/debug/CodeIsland.app
 swift test
 
 # Run specific test target
-swift test --filter CodeIslandCoreTests
-swift test --filter CodeIslandTests
+swift test --filter AIIslandCoreTests
+swift test --filter AIIslandTests
 
 # Run a single test case
 swift test --filter ChatMessageTextFormatterTests
@@ -249,18 +249,23 @@ swift test -v
 ```
 
 Test files:
-- `Tests/CodeIslandCoreTests/` — `ChatMessageTextFormatterTests`, `DerivedSessionStateTests`, `SessionSnapshotTitleTests`
-- `Tests/CodeIslandTests/` — `AppStateCodexTranscriptTests`, `ConfigInstallerTests`, `PanelWindowControllerTests`, `ScreenDetectorTests`, `SessionPersistenceTests`, `SessionTitleStoreTests`
+- `Tests/CodeIslandCoreTests/` — target `AIIslandCoreTests`
+- `Tests/CodeIslandTests/` — target `AIIslandTests`
 
 ### Release Build & Packaging
 
 #### Full Release Build
 
 ```bash
-# Standard release build (universal binary: ARM64 + x86_64, code signed)
+# Standard release build: universal .app + compressed DMG (no extra tools — uses hdiutil)
 ./build.sh
 
-# Output: .build/release/CodeIsland.app
+# Output:
+#   .build/release/ai-island.app
+#   .build/release/ai-island.dmg   # 内含 .app 与「应用程序」替身，可拷到另一台 Mac 双击安装
+
+# 只要 .app、不要 DMG：
+./build.sh --no-dmg
 ```
 
 `build.sh` does the following:
@@ -270,40 +275,36 @@ Test files:
 4. Compiles app icon from `Assets.xcassets`
 5. Copies SPM resource bundles
 6. Code signs with Developer ID (or ad-hoc if no certificate found)
+7. Unless `--no-dmg`: builds **`ai-island.dmg`** with `hdiutil` (UDZO), staging includes an **Applications** symlink for drag-to-install
 
 #### Notarization & DMG Distribution
 
 ```bash
 # First, store Apple credentials in Keychain (one-time setup):
-xcrun notarytool store-credentials "CodeIsland" \
+xcrun notarytool store-credentials "AIIsland" \
   --apple-id "your@apple.id" \
   --team-id "YOURTEAMID" \
   --password "app-specific-password"
 
-# Build + Notarize + Create DMG
+# Build + notarize app + DMG (requires Developer ID signing identity on this Mac)
 ./build.sh --notarize
 ```
 
-This additionally:
-1. Creates a ZIP and submits to Apple for notarization
-2. Waits for Apple's approval, then staples the ticket
-3. Creates a DMG with drag-to-Applications layout (requires `create-dmg`)
-4. Signs and notarizes the DMG as well
+With `--notarize` and a **Developer ID** identity:
+1. Submits the app (ZIP) to Apple, staples the app when accepted
+2. Builds the DMG from the stapled app, signs the DMG, submits and staples the DMG
 
-```bash
-# Install create-dmg if needed
-brew install create-dmg
-```
+Ad-hoc builds still get a DMG for copying to another Mac; Gatekeeper may prompt until the user approves in **System Settings → Privacy & Security** (unless you use Developer ID + notarization).
 
 #### Manual Install
 
 ```bash
 # Build and install to /Applications
 ./build.sh
-cp -R .build/release/CodeIsland.app /Applications/CodeIsland.app
+cp -R .build/release/ai-island.app /Applications/ai-island.app
 
 # Launch
-open /Applications/CodeIsland.app
+open /Applications/ai-island.app
 ```
 
 ### Code Signing
@@ -324,7 +325,7 @@ SIGN_ID="Developer ID Application: Your Name (TEAMID)" ./build.sh
 
 ### Entitlements
 
-The app uses minimal entitlements defined in `CodeIsland.entitlements`:
+The app uses minimal entitlements defined in `AIIsland.entitlements`:
 
 | Entitlement | Purpose |
 |-------------|---------|
@@ -336,17 +337,17 @@ macOS will prompt the user for Automation permission on first use.
 
 ```bash
 # Check if the Unix socket is active
-ls -la /tmp/codeisland-$(id -u).sock
+ls -la /tmp/ai-island-$(id -u).sock
 
 # Send a test event manually
 echo '{"type":"SessionStart","sessionId":"test-123","source":"claude","cwd":"/tmp"}' | \
-  nc -U /tmp/codeisland-$(id -u).sock
+  nc -U /tmp/ai-island-$(id -u).sock
 
 # Check hook installation for Claude
 cat ~/.claude/hooks.json
 
 # View bridge binary path
-ls -la ~/.claude/hooks/codeisland-bridge
+ls -la ~/.claude/hooks/ai-island-bridge
 ```
 
 ### Common Issues
@@ -364,16 +365,16 @@ ls -la ~/.claude/hooks/codeisland-bridge
 
 ```
 1. Edit code    →  Xcode (⌘B to check, ⌘R to run)
-                   or: swift build && open .build/debug/CodeIsland.app
+                   or: swift build && open .build/debug/AIIsland.app
 
 2. Run tests    →  Xcode (⌘U)
                    or: swift test
 
 3. Release      →  ./build.sh
-                   → cp -R .build/release/CodeIsland.app /Applications/
+                   → cp -R .build/release/ai-island.app /Applications/
 
 4. Distribute   →  ./build.sh --notarize
-                   → Upload .build/release/CodeIsland.dmg
+                   → Upload .build/release/ai-island.dmg
 ```
 
 ---
@@ -383,19 +384,19 @@ ls -la ~/.claude/hooks/codeisland-bridge
 ```
 AI Tool (Claude/Codex/Gemini/Cursor/Copilot/...)
   → Hook event triggered
-    → codeisland-bridge (native Swift binary, ~86KB)
-      → Unix socket → /tmp/codeisland-<uid>.sock
-        → CodeIsland app receives event
+    → ai-island-bridge (native Swift binary, ~86KB)
+      → Unix socket → /tmp/ai-island-<uid>.sock
+        → AIIsland app receives event
           → Updates UI in real time
 ```
 
-CodeIsland installs lightweight hooks into each AI tool's config. When the tool triggers an event (session start, tool call, permission request, etc.), the hook sends a JSON message through a Unix socket. CodeIsland listens on this socket and updates the notch panel instantly.
+The app installs lightweight hooks into each AI tool's config. When the tool triggers an event (session start, tool call, permission request, etc.), the hook sends JSON through the Unix socket. The app listens and updates the notch panel instantly.
 
 For **OpenCode**, a JS plugin connects directly to the socket — no bridge binary needed.
 
 ## Settings
 
-CodeIsland provides a 7-tab settings panel:
+The app provides a 7-tab settings panel:
 
 - **General** — Language, launch at login, display selection
 - **Behavior** — Auto-hide, smart suppress, session cleanup

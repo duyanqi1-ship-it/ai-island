@@ -1,5 +1,5 @@
 import SwiftUI
-import CodeIslandCore
+import AIIslandCore
 
 enum NotchAnimation {
     /// 展开面板：微弹，有少许回弹感

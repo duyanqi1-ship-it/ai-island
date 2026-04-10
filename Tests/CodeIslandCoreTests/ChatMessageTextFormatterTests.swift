@@ -1,5 +1,5 @@
 import XCTest
-@testable import CodeIslandCore
+@testable import AIIslandCore
 
 final class ChatMessageTextFormatterTests: XCTestCase {
     func testUserMessagesStayLiteralEvenWhenTheyContainMarkdownSyntax() {

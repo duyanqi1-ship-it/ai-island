@@ -1,5 +1,5 @@
 import SwiftUI
-import CodeIslandCore
+import AIIslandCore
 
 /// CursorBot — Cursor AI mascot, pixel-art hexagonal gem with diagonal highlight.
 /// Based on Cursor's actual logo: a faceted polyhedron with a bright diagonal slash.

@@ -1,5 +1,5 @@
 import SwiftUI
-import CodeIslandCore
+import AIIslandCore
 
 /// Buddy — CodeBuddy mascot, pixel-art cat astronaut.
 /// Purple #6C4DFF body with cyan-green #32E6B9 accents. Tencent Cloud style.

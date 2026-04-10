@@ -17,9 +17,9 @@ description: CodeIsland 项目的开发与调试技能。用于在本仓库执�
 - 只修改与需求直接相关的文件，避免顺手重构。
 
 2. 快速建立上下文
-- 代码入口优先看：`Sources/CodeIsland/CodeIslandApp.swift`、`Sources/CodeIsland/AppState.swift`、`Sources/CodeIsland/HookServer.swift`。
+- 代码入口优先看：`Sources/CodeIsland/AIIslandApp.swift`、`Sources/CodeIsland/AppState.swift`、`Sources/CodeIsland/HookServer.swift`。
 - Core 逻辑优先看：`Sources/CodeIslandCore/`。
-- 测试优先在对应 target 下补齐：`Tests/CodeIslandTests/`、`Tests/CodeIslandCoreTests/`。
+- 测试 target：`AIIslandTests`、`AIIslandCoreTests`（目录名仍为 `Tests/CodeIslandTests` 等）。
 
 3. 实施改动
 - 保持 Swift 风格与现有命名一致。
@@ -37,9 +37,9 @@ description: CodeIsland 项目的开发与调试技能。用于在本仓库执�
 
 ## 决策规则
 
-- 仅 Core 层变更：优先运行 `swift test --filter CodeIslandCoreTests`。
-- 仅 App 层变更：优先运行 `swift test --filter CodeIslandTests`。
-- 事件解析/会话标题相关：同时覆盖 `CodeIslandCoreTests` 与 `CodeIslandTests`。
+- 仅 Core 层变更：优先运行 `swift test --filter AIIslandCoreTests`。
+- 仅 App 层变更：优先运行 `swift test --filter AIIslandTests`。
+- 事件解析/会话标题相关：同时覆盖 `AIIslandCoreTests` 与 `AIIslandTests`。
 - 涉及构建脚本或打包行为：切换到 `$codeisland-release` 技能处理。
 
 ## 参考资料

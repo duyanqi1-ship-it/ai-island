@@ -2,34 +2,34 @@
 import PackageDescription
 
 let package = Package(
-    name: "CodeIsland",
+    name: "AIIsland",
     platforms: [.macOS(.v14)],
     targets: [
         .target(
-            name: "CodeIslandCore",
+            name: "AIIslandCore",
             path: "Sources/CodeIslandCore"
         ),
         .executableTarget(
-            name: "CodeIsland",
-            dependencies: ["CodeIslandCore"],
+            name: "AIIsland",
+            dependencies: ["AIIslandCore"],
             path: "Sources/CodeIsland",
             resources: [
                 .copy("Resources")
             ]
         ),
         .executableTarget(
-            name: "codeisland-bridge",
-            dependencies: ["CodeIslandCore"],
+            name: "ai-island-bridge",
+            dependencies: ["AIIslandCore"],
             path: "Sources/CodeIslandBridge"
         ),
         .testTarget(
-            name: "CodeIslandCoreTests",
-            dependencies: ["CodeIslandCore"],
+            name: "AIIslandCoreTests",
+            dependencies: ["AIIslandCore"],
             path: "Tests/CodeIslandCoreTests"
         ),
         .testTarget(
-            name: "CodeIslandTests",
-            dependencies: ["CodeIsland"],
+            name: "AIIslandTests",
+            dependencies: ["AIIsland"],
             path: "Tests/CodeIslandTests"
         ),
     ]

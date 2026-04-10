@@ -1,5 +1,5 @@
 import SwiftUI
-import CodeIslandCore
+import AIIslandCore
 
 /// OpBot — OpenCode mascot, pixel-art dark terminal block with `{ }` face.
 /// Minimalist geometric style matching OpenCode's monochrome branding.

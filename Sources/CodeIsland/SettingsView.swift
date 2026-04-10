@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
-import CodeIslandCore
+import AIIslandCore
 
 // MARK: - Navigation Model
 

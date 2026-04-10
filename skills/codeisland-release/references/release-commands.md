@@ -4,7 +4,7 @@
 
 ```bash
 ./build.sh
-open .build/release/AI灵动岛.app
+open .build/release/ai-island.app
 ```
 
 ## 覆盖签名身份
@@ -17,7 +17,7 @@ SIGN_ID="Developer ID Application: Your Name (TEAMID)" ./build.sh
 
 ```bash
 # 一次性：保存 notarytool 凭据到钥匙串
-xcrun notarytool store-credentials "CodeIsland" \
+xcrun notarytool store-credentials "AIIsland" \
   --apple-id "your@apple.id" \
   --team-id "TEAMID" \
   --password "app-specific-password"

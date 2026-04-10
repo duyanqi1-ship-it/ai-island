@@ -1,12 +1,20 @@
 #!/bin/bash
 set -e
 
-# Mach-O / SPM 可执行文件名（勿改，与 Package.swift 目标名一致）
-APP_NAME="CodeIsland"
-# 用户看到的 .app 包名
-APP_BUNDLE_NAME="AI灵动岛"
+# 用法:
+#   ./build.sh                 # 通用二进制 + ai-island.app + ai-island.dmg（可直接拷到新 Mac 打开安装）
+#   ./build.sh --no-dmg        # 只要 .app，不打 DMG
+#   ./build.sh --notarize      # 需 Developer ID + keychain profile「AIIsland」；公证并装订 .app 与 DMG
+#
+# 环境变量 SIGN_ID 可指定签名身份；未设置时自动探测（无证书则用 ad-hoc「-」）。
+
+# Mach-O / SPM 可执行文件名（与 Package.swift 目标名一致）
+APP_NAME="AIIsland"
+# 磁盘上的 .app 包名（ASCII）
+APP_BUNDLE_NAME="ai-island"
 BUILD_DIR=".build/release"
 APP_BUNDLE="$BUILD_DIR/${APP_BUNDLE_NAME}.app"
+DMG_PATH="$BUILD_DIR/${APP_BUNDLE_NAME}.dmg"
 ICON_CATALOG="Assets.xcassets"
 ICON_SOURCE="AppIcon.icon"
 ICON_INFO_PLIST=".build/AppIcon.partial.plist"
@@ -27,8 +35,8 @@ mkdir -p "$APP_BUNDLE/Contents/Resources"
 
 lipo -create "$ARM_DIR/$APP_NAME" "$X86_DIR/$APP_NAME" \
      -output "$APP_BUNDLE/Contents/MacOS/$APP_NAME"
-lipo -create "$ARM_DIR/codeisland-bridge" "$X86_DIR/codeisland-bridge" \
-     -output "$APP_BUNDLE/Contents/Helpers/codeisland-bridge"
+lipo -create "$ARM_DIR/ai-island-bridge" "$X86_DIR/ai-island-bridge" \
+     -output "$APP_BUNDLE/Contents/Helpers/ai-island-bridge"
 cp Info.plist "$APP_BUNDLE/Contents/Info.plist"
 
 echo "Compiling app icon assets..."
@@ -54,7 +62,7 @@ for bundle in .build/*/release/*.bundle; do
     fi
 done
 
-ENTITLEMENTS="CodeIsland.entitlements"
+ENTITLEMENTS="AIIsland.entitlements"
 
 # Use SIGN_ID env var, or auto-detect: prefer "Developer ID Application" for distribution,
 # fall back to any valid identity, then ad-hoc
@@ -70,49 +78,60 @@ if [ -z "$SIGN_ID" ]; then
 fi
 
 echo "Code signing ($SIGN_ID)..."
-codesign --force --options runtime --sign "$SIGN_ID" "$APP_BUNDLE/Contents/Helpers/codeisland-bridge"
+codesign --force --options runtime --sign "$SIGN_ID" "$APP_BUNDLE/Contents/Helpers/ai-island-bridge"
 codesign --force --options runtime --sign "$SIGN_ID" --entitlements "$ENTITLEMENTS" "$APP_BUNDLE"
 
-# Notarize if using Developer ID and --notarize flag is passed
+# App notarization (before DMG — 装订后的 .app 再打进磁盘映像)
 if [[ "$*" == *"--notarize"* ]] && [[ "$SIGN_ID" == *"Developer ID"* ]]; then
-    echo "Creating ZIP for notarization..."
+    echo "Creating ZIP for app notarization..."
     ZIP_PATH="$BUILD_DIR/${APP_BUNDLE_NAME}.zip"
     ditto -c -k --keepParent "$APP_BUNDLE" "$ZIP_PATH"
 
-    echo "Submitting for notarization..."
-    if xcrun notarytool submit "$ZIP_PATH" --keychain-profile "CodeIsland" --wait 2>&1 | tee /dev/stderr | grep -q "status: Accepted"; then
-        echo "Stapling notarization ticket..."
+    echo "Submitting app for notarization..."
+    if xcrun notarytool submit "$ZIP_PATH" --keychain-profile "AIIsland" --wait 2>&1 | tee /dev/stderr | grep -q "status: Accepted"; then
+        echo "Stapling app notarization ticket..."
         xcrun stapler staple "$APP_BUNDLE"
     else
-        echo "ERROR: Notarization failed. Run 'xcrun notarytool log <submission-id> --keychain-profile CodeIsland' for details."
+        echo "ERROR: App notarization failed. Run 'xcrun notarytool log <submission-id> --keychain-profile AIIsland' for details."
         rm -f "$ZIP_PATH"
         exit 1
     fi
     rm -f "$ZIP_PATH"
+elif [[ "$*" == *"--notarize"* ]]; then
+    echo "WARNING: --notarize ignored (needs Developer ID identity). DMG will be ad-hoc signed only."
+fi
 
-    echo "Creating DMG..."
-    DMG_PATH="$BUILD_DIR/${APP_BUNDLE_NAME}.dmg"
-    rm -f "$DMG_PATH"
-    create-dmg \
-        --volname "$APP_BUNDLE_NAME" \
-        --window-pos 200 120 \
-        --window-size 600 400 \
-        --icon-size 100 \
-        --icon "${APP_BUNDLE_NAME}.app" 150 185 \
-        --app-drop-link 450 185 \
-        --no-internet-enable \
-        "$DMG_PATH" "$APP_BUNDLE"
+# DMG：仅用系统 hdiutil，不依赖 create-dmg；内含 .app + 应用程序 替身便于拖拽安装
+if [[ "$*" != *"--no-dmg"* ]]; then
+    echo "Creating DMG: $DMG_PATH"
+    STAGING="$BUILD_DIR/.dmg-staging"
+    rm -rf "$STAGING" "$DMG_PATH"
+    mkdir -p "$STAGING"
+    ditto "$APP_BUNDLE" "$STAGING/${APP_BUNDLE_NAME}.app"
+    ln -sf /Applications "$STAGING/Applications"
+    hdiutil create -volname "$APP_BUNDLE_NAME" -srcfolder "$STAGING" -ov -format UDZO "$DMG_PATH"
+    rm -rf "$STAGING"
 
-    # Sign and notarize the DMG too
-    codesign --force --sign "$SIGN_ID" "$DMG_PATH"
-    echo "Notarizing DMG..."
-    if xcrun notarytool submit "$DMG_PATH" --keychain-profile "CodeIsland" --wait 2>&1 | tee /dev/stderr | grep -q "status: Accepted"; then
-        xcrun stapler staple "$DMG_PATH"
-        echo "DMG ready: $DMG_PATH"
-    else
-        echo "WARNING: DMG notarization failed, but app is notarized."
+    if [[ "$*" == *"--notarize"* ]] && [[ "$SIGN_ID" == *"Developer ID"* ]]; then
+        echo "Signing DMG..."
+        codesign --force --sign "$SIGN_ID" "$DMG_PATH"
+        echo "Notarizing DMG..."
+        if xcrun notarytool submit "$DMG_PATH" --keychain-profile "AIIsland" --wait 2>&1 | tee /dev/stderr | grep -q "status: Accepted"; then
+            xcrun stapler staple "$DMG_PATH"
+            echo "DMG notarized and stapled."
+        else
+            echo "WARNING: DMG notarization failed; app bundle is still stapled."
+        fi
     fi
 fi
 
-echo "Done: $APP_BUNDLE"
-echo "Run: open $APP_BUNDLE"
+echo ""
+echo "Done."
+echo "  App: $APP_BUNDLE"
+echo "  Run: open \"$APP_BUNDLE\""
+if [[ "$*" != *"--no-dmg"* ]]; then
+    echo "  DMG: $DMG_PATH"
+    echo "  拷到新电脑: 复制该 .dmg，双击挂载，把 ${APP_BUNDLE_NAME}.app 拖进「应用程序」。"
+    echo "  若未公证: 首次可能需在 系统设置 → 隐私与安全性 中允许打开。"
+    echo "  Open: open \"$DMG_PATH\""
+fi

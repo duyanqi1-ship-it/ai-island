@@ -14,16 +14,16 @@ description: CodeIsland 项目的发布与分发技能。用于执行通用二�
 
 1. 发布前检查
 - 确认版本号来源（`Info.plist`、`CHANGELOG.md`）。
-- 确认本地工具可用：`swift`、`xcrun`、`codesign`；需打 DMG 时检查 `create-dmg`。
+- 确认本地工具可用：`swift`、`xcrun`、`codesign`；`build.sh` 默认用系统 `hdiutil` 生成 DMG，无需 `create-dmg`。
 
 2. 构建产物
-- 标准发布构建：运行 `./build.sh`，产出 `.build/release/AI灵动岛.app`。
+- 标准发布构建：运行 `./build.sh`，产出 `.build/release/ai-island.app` 与 `.build/release/ai-island.dmg`（`--no-dmg` 可跳过磁盘映像）。
 - 若要发版分发：按需运行 `./build.sh --notarize`。
 
 3. 签名与公证
 - 若本机存在 `Developer ID Application` 证书，脚本会优先使用。
 - 未配置证书时允许 ad-hoc 签名，仅用于本地验证，不用于公开分发。
-- 公证依赖 `notarytool` keychain profile（默认 `CodeIsland`）。
+- 公证依赖 `notarytool` keychain profile（默认 `AIIsland`，需先用 `store-credentials` 创建）。
 
 4. DMG 与发布说明
 - 公证流程通过后验证 `.dmg` 是否生成并可挂载。

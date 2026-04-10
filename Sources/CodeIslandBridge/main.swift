@@ -1,18 +1,18 @@
 // ============================================================
-// codeisland-bridge — Native Claude Code hook event forwarder
+// ai-island-bridge — Native Claude Code hook event forwarder
 // ============================================================
 // Replaces shell script + nc with:
 // • Proper JSON parsing (no string manipulation)
 // • Deep terminal environment detection (tmux, Kitty, iTerm, Ghostty)
 // • Native POSIX socket communication
 // • session_id validation (drop events without it)
-// • CODEISLAND_SKIP env var support
-// • Debug logging (CODEISLAND_DEBUG)
+// • AI_ISLAND_SKIP env var support
+// • Debug logging (AI_ISLAND_DEBUG)
 // ============================================================
 
 import Foundation
 import Darwin
-import CodeIslandCore
+import AIIslandCore
 
 // MARK: - Global Safety Net
 
@@ -70,10 +70,10 @@ func runCommand(_ path: String, args: [String]) -> String? {
 }
 
 func debugLog(_ message: String) {
-    guard ProcessInfo.processInfo.environment["CODEISLAND_DEBUG"] != nil else { return }
+    guard ProcessInfo.processInfo.environment["AI_ISLAND_DEBUG"] != nil else { return }
     let ts = ISO8601DateFormatter().string(from: Date())
     let line = "[\(ts)] \(message)\n"
-    let path = "/tmp/codeisland-bridge.log"
+    let path = "/tmp/ai-island-bridge.log"
     if let handle = FileHandle(forWritingAtPath: path) {
         handle.seekToEndOfFile()
         handle.write(Data(line.utf8))
@@ -190,8 +190,8 @@ if let idx = args.firstIndex(of: "--event"), idx + 1 < args.count {
     eventTag = args[idx + 1]
 }
 
-// Quick exit: skip if CODEISLAND_SKIP is set
-guard env["CODEISLAND_SKIP"] == nil else { exit(0) }
+// Quick exit: skip if AI_ISLAND_SKIP is set
+guard env["AI_ISLAND_SKIP"] == nil else { exit(0) }
 
 // Quick exit: socket doesn't exist or isn't a socket
 var statBuf = stat()

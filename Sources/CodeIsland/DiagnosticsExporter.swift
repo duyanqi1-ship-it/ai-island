@@ -1,6 +1,6 @@
 import AppKit
 import Foundation
-import CodeIslandCore
+import AIIslandCore
 
 /// One-click diagnostics export for bug reports.
 /// Collects app metadata, settings, session state, CLI configs, and recent logs into a zip.
@@ -8,7 +8,7 @@ struct DiagnosticsExporter {
 
     static func export() {
         let panel = NSSavePanel()
-        panel.nameFieldStringValue = "AI灵动岛-Diagnostics-\(timestamp()).zip"
+        panel.nameFieldStringValue = "ai-island-diagnostics-\(timestamp()).zip"
         panel.allowedContentTypes = [.zip]
         guard panel.runModal() == .OK, let url = panel.url else { return }
 
@@ -33,8 +33,8 @@ struct DiagnosticsExporter {
 
     private static func buildArchive(saveTo destination: URL) throws -> URL {
         let fm = FileManager.default
-        let tmp = fm.temporaryDirectory.appendingPathComponent("AILDD-Diag-\(UUID().uuidString)", isDirectory: true)
-        let root = tmp.appendingPathComponent("AI灵动岛-Diagnostics-\(timestamp())", isDirectory: true)
+        let tmp = fm.temporaryDirectory.appendingPathComponent("ai-island-diag-\(UUID().uuidString)", isDirectory: true)
+        let root = tmp.appendingPathComponent("ai-island-diagnostics-\(timestamp())", isDirectory: true)
         try fm.createDirectory(at: root, withIntermediateDirectories: true)
 
         // 1. Metadata
@@ -54,7 +54,7 @@ struct DiagnosticsExporter {
             (CLIPathResolver.baseDir(for: "qoder") + "/settings.json", "configs/qoder-settings.json"),
             (CLIPathResolver.baseDir(for: "droid") + "/settings.json", "configs/factory-settings.json"),
             (CLIPathResolver.baseDir(for: "codebuddy") + "/settings.json", "configs/codebuddy-settings.json"),
-            ("\(home)/.codeisland/sessions.json", "configs/persisted-sessions.json"),
+            ("\(home)/.ai-island/sessions.json", "configs/persisted-sessions.json"),
         ]
         for item in configs {
             copyIfExists(from: item.source, to: root.appendingPathComponent(item.dest))
@@ -69,7 +69,7 @@ struct DiagnosticsExporter {
         // 5. Unified system logs (last 2 hours)
         let logOutput = runCommand("/usr/bin/log", args: [
             "show", "--style", "compact", "--info", "--debug",
-            "--last", "2h", "--predicate", "subsystem == \"com.codeisland\""
+            "--last", "2h", "--predicate", "subsystem == \"com.aiisland.app\""
         ])
         try? logOutput.write(to: root.appendingPathComponent("logs/unified.log"), atomically: true, encoding: .utf8)
 
@@ -183,7 +183,10 @@ struct DiagnosticsExporter {
             .appendingPathComponent("Library/Logs/DiagnosticReports")
         guard let files = try? fm.contentsOfDirectory(at: diagDir, includingPropertiesForKeys: [.contentModificationDateKey]) else { return }
         let recent = files
-            .filter { $0.lastPathComponent.lowercased().contains("codeisland") }
+            .filter {
+                let n = $0.lastPathComponent.lowercased()
+                return n.contains("ai-island") || n.contains("aiisland")
+            }
             .sorted {
                 let d1 = (try? $0.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
                 let d2 = (try? $1.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast

@@ -1,6 +1,6 @@
 import AppKit
 import XCTest
-@testable import CodeIsland
+@testable import AIIsland
 
 final class ScreenDetectorTests: XCTestCase {
     func testAutoPreferredIndexUsesActiveWorkScreenBeforeBuiltInScreen() {

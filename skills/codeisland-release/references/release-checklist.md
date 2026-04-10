@@ -8,11 +8,11 @@
 ## 2. 构建与签名
 
 - 运行 `./build.sh` 成功。
-- 产物存在：`.build/release/AI灵动岛.app`。
+- 产物存在：`.build/release/ai-island.app`。
 - 签名检查：
 
 ```bash
-codesign -dv --verbose=4 .build/release/AI灵动岛.app
+codesign -dv --verbose=4 .build/release/ai-island.app
 ```
 
 ## 3. 公证（可选但推荐用于分发）
@@ -23,7 +23,7 @@ codesign -dv --verbose=4 .build/release/AI灵动岛.app
 
 ## 4. DMG 产物
 
-- 存在 `.build/release/AI灵动岛.dmg`（或上游命名 `CodeIsland.dmg`）。
+- 存在 `.build/release/ai-island.dmg`（默认 `./build.sh` 即生成；`--notarize` 时再公证装订 DMG）。
 - DMG 可挂载并包含正确 `.app`。
 
 ## 5. 基础冒烟

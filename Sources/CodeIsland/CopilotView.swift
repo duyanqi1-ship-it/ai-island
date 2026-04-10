@@ -1,5 +1,5 @@
 import SwiftUI
-import CodeIslandCore
+import AIIslandCore
 
 /// CopilotBot — GitHub Copilot CLI mascot, adapted from copilot-avatar.svg.
 /// Two hollow ear loops (╭─╮╭─╮) on top, rose-framed face with gold dot eyes,

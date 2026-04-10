@@ -1,6 +1,6 @@
 import AppKit
 import SwiftUI
-import CodeIslandCore
+import AIIslandCore
 
 // MARK: - Mascot Animation Speed Environment
 

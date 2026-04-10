@@ -1,5 +1,5 @@
 import Foundation
-import CodeIslandCore
+import AIIslandCore
 
 struct PersistedSession: Codable {
     let sessionId: String
@@ -26,7 +26,7 @@ struct PersistedSession: Codable {
 }
 
 enum SessionPersistence {
-    private static let dirPath = FileManager.default.homeDirectoryForCurrentUser.path + "/.codeisland"
+    private static let dirPath = FileManager.default.homeDirectoryForCurrentUser.path + "/.ai-island"
     private static let filePath = dirPath + "/sessions.json"
 
     static func save(_ sessions: [String: SessionSnapshot]) {

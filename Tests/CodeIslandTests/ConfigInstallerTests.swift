@@ -1,5 +1,5 @@
 import XCTest
-@testable import CodeIsland
+@testable import AIIsland
 
 final class ConfigInstallerTests: XCTestCase {
     func testRemoveManagedHookEntriesAlsoPrunesLegacyVibeIslandHooks() throws {

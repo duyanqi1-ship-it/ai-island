@@ -1,5 +1,5 @@
 import SwiftUI
-import CodeIslandCore
+import AIIslandCore
 
 /// Dex — Codex mascot, pixel-art cloud with terminal prompt face.
 /// Inspired by Codex's cloud icon with `>_` symbol. OpenAI black & white style.

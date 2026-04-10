@@ -1,5 +1,5 @@
 import SwiftUI
-import CodeIslandCore
+import AIIslandCore
 
 /// QoderBot — Qoder mascot, pixel-art chat bubble with "Q" face.
 /// Brand lime green #2ADB5C on dark background.
