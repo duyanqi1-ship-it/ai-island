@@ -125,9 +125,9 @@ final class L10n: ObservableObject {
         "mascot_follow_tool": "Follow AI tool",
         "mascot_choose_image": "Choose image…",
         "mascot_clear_image": "Clear",
-        "mascot_custom_hint": "PNG or JPEG. One picture for all states (no per-task animation).",
+        "mascot_custom_hint": "PNG, JPEG, GIF (animated), or WebP. One asset for all states; GIF plays as-is (not tied to task state).",
         "mascot_dragon_desc": "Pixel green dragon — different moves per task state",
-        "mascot_custom_desc": "Use your own still image instead of pixel characters",
+        "mascot_custom_desc": "Use your own image or animated GIF instead of pixel characters",
         "mascot_speed": "Animation Speed",
         "speed_off": "Off",
         "speed_slow": "0.5× Slow",
@@ -171,7 +171,7 @@ final class L10n: ObservableObject {
 
         // About
         "about_desc1": "AI Dynamic Island — real-time AI coding agent status in your MacBook notch",
-        "about_desc2": "Based on the open-source CodeIsland project; supports multiple CLI/IDE tools via Unix socket",
+        "about_desc2": "Supports multiple CLI/IDE tools via Unix socket",
 
         // Window
         "settings_title": "AI Dynamic Island Settings",
@@ -322,9 +322,9 @@ final class L10n: ObservableObject {
         "mascot_follow_tool": "跟随当前 AI 工具",
         "mascot_choose_image": "选择图片…",
         "mascot_clear_image": "清除",
-        "mascot_custom_hint": "PNG 或 JPEG。一张图适用所有状态（不会像像素角色那样按任务切换动作）。",
+        "mascot_custom_hint": "支持 PNG、JPEG、GIF（可动图）、WebP。一张素材适用所有状态；GIF 按文件自身帧率播放，与任务状态无关。",
         "mascot_dragon_desc": "像素绿龙 — 不同任务状态有不同动作",
-        "mascot_custom_desc": "用你自己的静态图替代像素角色",
+        "mascot_custom_desc": "用你自己的图片或 GIF 动图替代像素角色",
         "mascot_speed": "动画速度",
         "speed_off": "关闭",
         "speed_slow": "0.5× 慢速",
@@ -368,7 +368,7 @@ final class L10n: ObservableObject {
 
         // About
         "about_desc1": "AI灵动岛 — MacBook 刘海区实时 AI 编码 Agent 状态",
-        "about_desc2": "基于开源 CodeIsland；通过 Unix socket 支持多种 CLI/IDE 工具",
+        "about_desc2": "通过 Unix socket 支持多种 CLI/IDE 工具",
 
         // Window
         "settings_title": "AI灵动岛 设置",

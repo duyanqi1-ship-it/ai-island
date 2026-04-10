@@ -1,0 +1,4 @@
+interface:
+  display_name: "CodeIsland 发布助手"
+  short_description: "CodeIsland 发布构建、公证与分发流程助手"
+  default_prompt: "Use $codeisland-release to prepare and validate a CodeIsland release build."

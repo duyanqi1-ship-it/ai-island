@@ -32,7 +32,7 @@ It connects to **9 AI coding tools** via Unix socket IPC, displaying session sta
 - **Live status tracking** — See active sessions, tool calls, and AI responses in real time
 - **Permission management** — Approve/deny tool permissions directly from the panel
 - **Question answering** — Respond to agent questions without leaving your current app
-- **Pixel-art mascots** — Each AI tool has its own animated character; optional **Pyro** (green pixel dragon) with per-state motion, or a **custom still image** (PNG/JPEG) via Settings → Mascots
+- **Pixel-art mascots** — Each AI tool has its own animated character; optional **Pyro** (green pixel dragon) with per-state motion, or a **custom image** (PNG/JPEG/WebP, or **animated GIF**) via Settings → Mascots (small pixel assets stay sharp when scaled)
 - **One-click jump** — Click a session to jump to its terminal tab or IDE window
 - **Smart suppress** — Tab-level terminal detection: only suppresses notifications when you're looking at the specific session tab, not just the terminal app
 - **Sound effects** — Optional 8-bit sound notifications for session events

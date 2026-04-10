@@ -61,18 +61,15 @@ struct MascotView: View {
     }
 }
 
-/// 用户自选图片：所有状态共用一张静态图（简单可靠；动图 GIF 在 SwiftUI 中支持差，故不推荐）。
+/// 用户自选图：PNG/JPEG/WebP 静态；GIF 多帧在 AppKit 宿主中播放。小图（≤64px）用最近邻式绘制，放大仍锐利。
 struct CustomMascotImageView: View {
     var size: CGFloat = 27
     @AppStorage(SettingsKey.customMascotImagePath) private var path = ""
 
     var body: some View {
         Group {
-            if !path.isEmpty, let img = NSImage(contentsOfFile: path), img.size.width > 0 {
-                Image(nsImage: img)
-                    .resizable()
-                    .interpolation(.high)
-                    .aspectRatio(contentMode: .fit)
+            if !path.isEmpty {
+                CustomMascotImageHost(path: path, side: size)
                     .frame(width: size, height: size)
             } else {
                 Image(systemName: "photo.badge.plus")

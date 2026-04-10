@@ -1,0 +1,4 @@
+interface:
+  display_name: "CodeIsland 开发助手"
+  short_description: "CodeIsland 日常开发、调试与测试流程助手"
+  default_prompt: "Use $codeisland-dev to implement and verify a CodeIsland feature safely."
