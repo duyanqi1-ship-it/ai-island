@@ -802,7 +802,9 @@ final class AppState {
         // Show UI only if this is the first (or only) queued item
         if permissionQueue.count == 1 {
             activeSessionId = sessionId
-            surface = .approvalCard(sessionId: sessionId)
+            withAnimation(NotchAnimation.open) {
+                surface = .approvalCard(sessionId: sessionId)
+            }
             SoundManager.shared.handleEvent("PermissionRequest")
         }
         refreshDerivedState()
@@ -1118,24 +1120,36 @@ final class AppState {
         if let next = permissionQueue.first {
             let sid = next.event.sessionId ?? "default"
             activeSessionId = sid
-            surface = .approvalCard(sessionId: sid)
+            withAnimation(NotchAnimation.open) {
+                surface = .approvalCard(sessionId: sid)
+            }
             return true
         } else if let next = questionQueue.first {
             let sid = next.event.sessionId ?? "default"
             activeSessionId = sid
-            surface = .questionCard(sessionId: sid)
+            withAnimation(NotchAnimation.open) {
+                surface = .questionCard(sessionId: sid)
+            }
             return true
         } else if let next = planQueue.first {
             let sid = next.event.sessionId ?? "default"
             activeSessionId = sid
-            surface = .planReview(sessionId: sid)
+            withAnimation(NotchAnimation.open) {
+                surface = .planReview(sessionId: sid)
+            }
             return true
         } else if case .approvalCard = surface {
-            surface = .collapsed
+            withAnimation(NotchAnimation.close) {
+                surface = .collapsed
+            }
         } else if case .questionCard = surface {
-            surface = .collapsed
+            withAnimation(NotchAnimation.close) {
+                surface = .collapsed
+            }
         } else if case .planReview = surface {
-            surface = .collapsed
+            withAnimation(NotchAnimation.close) {
+                surface = .collapsed
+            }
         }
         return false
     }

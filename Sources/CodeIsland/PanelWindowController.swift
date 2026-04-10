@@ -250,9 +250,9 @@ class PanelWindowController: NSObject, NSWindowDelegate {
         globalClickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] event in
             Task { @MainActor in
                 guard let self = self, self.appState.surface.isExpanded else { return }
-                // Don't close during approval/question
+                // Don't close during approval/question/plan review
                 switch self.appState.surface {
-                case .approvalCard, .questionCard: return
+                case .approvalCard, .questionCard, .planReview: return
                 default: break
                 }
                 // Don't collapse if click is within the panel frame (event leaked on external display)
@@ -522,17 +522,21 @@ class PanelWindowController: NSObject, NSWindowDelegate {
     private func updateVisibility() {
         guard let panel = panel else { return }
         let settings = SettingsManager.shared
-        if settings.hideInFullscreen && fullscreenLatch {
+        let needsAttention = appState.surface.requiresUserAttention
+
+        if settings.hideInFullscreen && fullscreenLatch && !needsAttention {
             panel.orderOut(nil)
             return
         }
 
-        if settings.hideWhenNoSession && appState.activeSessionCount == 0 {
+        if settings.hideWhenNoSession && appState.activeSessionCount == 0 && !needsAttention {
             panel.orderOut(nil)
             return
         }
 
         if !panel.isVisible {
+            panel.orderFrontRegardless()
+        } else if needsAttention {
             panel.orderFrontRegardless()
         }
     }

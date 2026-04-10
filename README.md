@@ -31,6 +31,7 @@ It connects to **9 AI coding tools** via Unix socket IPC, displaying session sta
 - **9 AI tools supported** — Claude Code, Codex, Gemini CLI, Cursor, Copilot, Qoder, Factory, CodeBuddy, OpenCode
 - **Live status tracking** — See active sessions, tool calls, and AI responses in real time
 - **Permission management** — Approve/deny tool permissions directly from the panel
+- **Pending interaction visibility** — When approval, Q&A, or plan review is open, the panel uses the same open animation as other cards, stays on-screen even if you use “hide in fullscreen” or “hide when no session”, is brought to the front, and is not dismissed by an outside click (including plan review)
 - **Question answering** — Respond to agent questions without leaving your current app
 - **Pixel-art mascots** — Each AI tool has its own animated character; optional **Pyro** (green pixel dragon) with per-state motion, or a **custom image** (PNG/JPEG/WebP, or **animated GIF**) via Settings → Mascots (small pixel assets stay sharp when scaled). **Mascot speed** applies to the **menu-bar** mascot (full `TimelineView` animation). **Session list cards** use a **frozen representative pose** per status (no per-card timers, no whole-list refresh) so many sessions stay cheap; status changes still update the pose immediately.
 - **One-click jump** — Click a session to jump to its terminal tab or IDE window

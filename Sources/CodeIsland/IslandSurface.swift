@@ -15,6 +15,14 @@ enum IslandSurface: Equatable {
 
     var isExpanded: Bool { self != .collapsed }
 
+    /// 需要用户在面板内操作（审批 / 问答 / 计划），全屏隐藏等策略应放行显示
+    var requiresUserAttention: Bool {
+        switch self {
+        case .approvalCard, .questionCard, .planReview: return true
+        case .collapsed, .sessionList, .completionCard: return false
+        }
+    }
+
     /// 当前 surface 关联的 session ID（如有）
     var sessionId: String? {
         switch self {
