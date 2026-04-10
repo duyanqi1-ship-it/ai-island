@@ -2,12 +2,11 @@ import SwiftUI
 import AIIslandCore
 
 /// Clawd — Claude mascot, adapted from clawd-on-desk SVG pixel art.
-/// Renders SVG rects proportionally via Canvas + TimelineView animations.
+/// Renders SVG rects proportionally via Canvas; 时钟由 `MascotTimelineShell` 提供。
 struct ClawdView: View {
     let status: AgentStatus
     var size: CGFloat = 27
     @State private var alive = false
-    @Environment(\.mascotSpeed) private var speed
 
     // Colors from clawd-on-desk
     private static let bodyC  = Color(red: 0.871, green: 0.533, blue: 0.427) // #DE886D
@@ -108,15 +107,9 @@ struct ClawdView: View {
     // SLEEP — sploot pose, breathing, floating z's
     // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
     private var sleepScene: some View {
-        ZStack {
-            // Character body (behind)
-            TimelineView(.periodic(from: .now, by: 0.06)) { ctx in
-                sleepCanvas(t: ctx.date.timeIntervalSinceReferenceDate * speed)
-            }
-
-            // Z's — continuous float-up loop, staggered timing
-            TimelineView(.periodic(from: .now, by: 0.05)) { ctx in
-                let t = ctx.date.timeIntervalSinceReferenceDate * speed
+        MascotTimelineShell(mode: .overlay) { t in
+            ZStack {
+                sleepCanvas(t: t)
                 floatingZs(t: t)
             }
         }
@@ -161,8 +154,7 @@ struct ClawdView: View {
     // WORK — typing: bounce + arm rotation + keyboard + squinted eyes
     // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
     private var workScene: some View {
-        TimelineView(.periodic(from: .now, by: 0.03)) { timeline in
-            let t = timeline.date.timeIntervalSinceReferenceDate * speed
+        MascotTimelineShell(mode: .main) { t in
             workCanvas(t: t)
         }
     }
@@ -264,8 +256,8 @@ struct ClawdView: View {
                 .blur(radius: size * 0.05)
                 .animation(.easeInOut(duration: 0.5).repeatForever(autoreverses: true), value: alive)
 
-            TimelineView(.periodic(from: .now, by: 0.03)) { ctx in
-                alertCanvas(t: ctx.date.timeIntervalSinceReferenceDate * speed)
+            MascotTimelineShell(mode: .main) { t in
+                alertCanvas(t: t)
             }
         }
     }

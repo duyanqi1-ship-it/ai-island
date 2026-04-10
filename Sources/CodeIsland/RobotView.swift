@@ -8,7 +8,6 @@ struct RobotView: View {
     let status: AgentStatus
     var size: CGFloat = 27
     @State private var alive = false
-    @Environment(\.mascotSpeed) private var speed
 
     // Robot color palette
     private static let bodyC   = Color(red: 0.55, green: 0.60, blue: 0.68)   // steel blue-grey
@@ -119,12 +118,10 @@ struct RobotView: View {
     // MARK: - SLEEP — dim LEDs, antenna sway, floating z's
 
     private var sleepScene: some View {
-        ZStack {
-            TimelineView(.periodic(from: .now, by: 0.06)) { ctx in
-                sleepCanvas(t: ctx.date.timeIntervalSinceReferenceDate * speed)
-            }
-            TimelineView(.periodic(from: .now, by: 0.05)) { ctx in
-                floatingZs(t: ctx.date.timeIntervalSinceReferenceDate * speed)
+        MascotTimelineShell(mode: .overlay) { t in
+            ZStack {
+                sleepCanvas(t: t)
+                floatingZs(t: t)
             }
         }
     }
@@ -171,8 +168,8 @@ struct RobotView: View {
     // MARK: - WORK — typing, antenna spin, chest flash, eye scan
 
     private var workScene: some View {
-        TimelineView(.periodic(from: .now, by: 0.03)) { ctx in
-            workCanvas(t: ctx.date.timeIntervalSinceReferenceDate * speed)
+        MascotTimelineShell(mode: .main) { t in
+            workCanvas(t: t)
         }
     }
 
@@ -261,8 +258,8 @@ struct RobotView: View {
                 .blur(radius: size * 0.05)
                 .animation(.easeInOut(duration: 0.5).repeatForever(autoreverses: true), value: alive)
 
-            TimelineView(.periodic(from: .now, by: 0.03)) { ctx in
-                alertCanvas(t: ctx.date.timeIntervalSinceReferenceDate * speed)
+            MascotTimelineShell(mode: .main) { t in
+                alertCanvas(t: t)
             }
         }
     }

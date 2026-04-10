@@ -1624,6 +1624,7 @@ private struct SessionListView: View {
     var onlySessionId: String? = nil
     @AppStorage(SettingsKey.sessionGroupingMode) private var groupingMode = SettingsDefaults.sessionGroupingMode
     @AppStorage(SettingsKey.maxVisibleSessions) private var maxVisibleSessions = SettingsDefaults.maxVisibleSessions
+    @AppStorage(SettingsKey.mascotSpeed) private var mascotSpeedPct = SettingsDefaults.mascotSpeed
 
     private var groupedSessions: [(header: String, source: String?, ids: [String])] {
         if let only = onlySessionId, appState.sessions[only] != nil {
@@ -1688,75 +1689,81 @@ private struct SessionListView: View {
     }
 
     var body: some View {
-        // Compute once per render — groupedSessions, totalCount, needsScroll
         let groups = groupedSessions
         let totalSessionCount = groups.reduce(0) { $0 + $1.ids.count }
         let needsScroll = onlySessionId == nil && totalSessionCount > maxVisibleSessions
-        let content = VStack(spacing: 4) {
-            ForEach(groups, id: \.header) { group in
-                if !group.header.isEmpty {
-                    HStack(spacing: 5) {
-                        if let src = group.source, let icon = cliIcon(source: src) {
-                            Image(nsImage: icon)
-                                .resizable()
-                                .frame(width: 13, height: 13)
-                        }
-                        Text(group.header)
-                            .font(.system(size: 10, weight: .semibold, design: .monospaced))
-                            .foregroundStyle(IslandColors.textTertiary)
-                            .textCase(.uppercase)
-                            .tracking(0.5)
-                        Rectangle()
-                            .fill(
-                                LinearGradient(
-                                    colors: [Color.white.opacity(0.08), .clear],
-                                    startPoint: .leading, endPoint: .trailing
+        let driverPeriod = MascotAnimationTiming.sessionListDriverPeriod(speedPct: mascotSpeedPct)
+
+        TimelineView(.periodic(from: .now, by: driverPeriod)) { ctx in
+            let sharedRef = ctx.date.timeIntervalSinceReferenceDate
+            let listContent = VStack(spacing: 4) {
+                ForEach(groups, id: \.header) { group in
+                    if !group.header.isEmpty {
+                        HStack(spacing: 5) {
+                            if let src = group.source, let icon = cliIcon(source: src) {
+                                Image(nsImage: icon)
+                                    .resizable()
+                                    .frame(width: 13, height: 13)
+                            }
+                            Text(group.header)
+                                .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                                .foregroundStyle(IslandColors.textTertiary)
+                                .textCase(.uppercase)
+                                .tracking(0.5)
+                            Rectangle()
+                                .fill(
+                                    LinearGradient(
+                                        colors: [Color.white.opacity(0.08), .clear],
+                                        startPoint: .leading, endPoint: .trailing
+                                    )
                                 )
+                                .frame(height: 0.5)
+                            Spacer(minLength: 0)
+                        }
+                        .padding(.horizontal, 12)
+                        .padding(.top, 4)
+                        .padding(.bottom, 1)
+                    }
+
+                    ForEach(group.ids, id: \.self) { sessionId in
+                        if let session = appState.sessions[sessionId] {
+                            SessionCard(
+                                sessionId: sessionId,
+                                session: session,
+                                isCompletion: onlySessionId != nil
                             )
-                            .frame(height: 0.5)
-                        Spacer(minLength: 0)
+                        }
                     }
-                    .padding(.horizontal, 12)
-                    .padding(.top, 4)
-                    .padding(.bottom, 1)
                 }
 
-                ForEach(group.ids, id: \.self) { sessionId in
-                    if let session = appState.sessions[sessionId] {
-                        SessionCard(
-                            sessionId: sessionId,
-                            session: session,
-                            isCompletion: onlySessionId != nil
+                if onlySessionId != nil && appState.sessions.count > 1 {
+                    SessionsExpandLink(count: appState.sessions.count) {
+                        withAnimation(NotchAnimation.open) {
+                            appState.surface = .sessionList
+                            appState.cancelCompletionQueue()
+                        }
+                    }
+                }
+            }
+            .padding(.vertical, 3)
+
+            Group {
+                if needsScroll {
+                    ThinScrollView(maxHeight: CGFloat(maxVisibleSessions) * 75) {
+                        listContent
+                    }
+                    .clipShape(
+                        UnevenRoundedRectangle(
+                            topLeadingRadius: 0, bottomLeadingRadius: 20,
+                            bottomTrailingRadius: 20, topTrailingRadius: 0,
+                            style: .continuous
                         )
-                    }
+                    )
+                } else {
+                    listContent
                 }
             }
-
-            // "Show all sessions" — hover with delay to expand
-            if onlySessionId != nil && appState.sessions.count > 1 {
-                SessionsExpandLink(count: appState.sessions.count) {
-                    withAnimation(NotchAnimation.open) {
-                        appState.surface = .sessionList
-                        appState.cancelCompletionQueue()
-                    }
-                }
-            }
-        }
-        .padding(.vertical, 3)
-
-        if needsScroll {
-            ThinScrollView(maxHeight: CGFloat(maxVisibleSessions) * 75) {
-                content
-            }
-            .clipShape(
-                UnevenRoundedRectangle(
-                    topLeadingRadius: 0, bottomLeadingRadius: 20,
-                    bottomTrailingRadius: 20, topTrailingRadius: 0,
-                    style: .continuous
-                )
-            )
-        } else {
-            content
+            .environment(\.mascotSharedReferenceTime, sharedRef)
         }
     }
 }
@@ -1901,6 +1908,15 @@ private struct SessionCard: View {
     let session: SessionSnapshot
     var isCompletion: Bool = false
     @State private var hovering = false
+
+    /// 共享列表时钟下错开各卡吉祥物的 sin 相位，避免齐舞。
+    private static func mascotPhaseOffset(for sessionId: String) -> Double {
+        var h = 0
+        for b in sessionId.utf8 {
+            h = (h &* 31) &+ Int(b)
+        }
+        return Double(abs(h % 1000)) / 100.0
+    }
     @AppStorage(SettingsKey.contentFontSize) private var contentFontSize = SettingsDefaults.contentFontSize
     @AppStorage(SettingsKey.aiMessageLines) private var aiMessageLines = SettingsDefaults.aiMessageLines
     @AppStorage(SettingsKey.showAgentDetails) private var showAgentDetails = SettingsDefaults.showAgentDetails
@@ -1939,6 +1955,7 @@ private struct SessionCard: View {
                 // Column 1: Character
                 VStack(spacing: 2) {
                     MascotView(source: session.source, status: session.status, size: 28)
+                        .environment(\.mascotTimePhaseOffset, Self.mascotPhaseOffset(for: sessionId))
                         .shadow(color: barColor.opacity(isWorking ? 0.35 : 0), radius: 4)
                     if showAgentDetails && !session.subagents.isEmpty {
                         let sorted = session.subagents.values.sorted { $0.startTime < $1.startTime }

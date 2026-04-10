@@ -7,7 +7,6 @@ struct DroidView: View {
     let status: AgentStatus
     var size: CGFloat = 27
     @State private var alive = false
-    @Environment(\.mascotSpeed) private var speed
 
     // Factory brand palette — warm industrial
     private static let bodyC   = Color(red: 0.835, green: 0.416, blue: 0.149) // #D56A26 rust orange
@@ -123,12 +122,10 @@ struct DroidView: View {
 
     // ━━━━━━ SLEEP ━━━━━━
     private var sleepScene: some View {
-        ZStack {
-            TimelineView(.periodic(from: .now, by: 0.06)) { ctx in
-                sleepCanvas(t: ctx.date.timeIntervalSinceReferenceDate * speed)
-            }
-            TimelineView(.periodic(from: .now, by: 0.05)) { ctx in
-                floatingZs(t: ctx.date.timeIntervalSinceReferenceDate * speed)
+        MascotTimelineShell(mode: .overlay) { t in
+            ZStack {
+                sleepCanvas(t: t)
+                floatingZs(t: t)
             }
         }
     }
@@ -173,8 +170,8 @@ struct DroidView: View {
 
     // ━━━━━━ WORK ━━━━━━
     private var workScene: some View {
-        TimelineView(.periodic(from: .now, by: 0.03)) { ctx in
-            workCanvas(t: ctx.date.timeIntervalSinceReferenceDate * speed)
+        MascotTimelineShell(mode: .main) { t in
+            workCanvas(t: t)
         }
     }
 
@@ -221,8 +218,8 @@ struct DroidView: View {
                 .blur(radius: size * 0.05)
                 .animation(.easeInOut(duration: 0.5).repeatForever(autoreverses: true), value: alive)
 
-            TimelineView(.periodic(from: .now, by: 0.03)) { ctx in
-                alertCanvas(t: ctx.date.timeIntervalSinceReferenceDate * speed)
+            MascotTimelineShell(mode: .main) { t in
+                alertCanvas(t: t)
             }
         }
     }

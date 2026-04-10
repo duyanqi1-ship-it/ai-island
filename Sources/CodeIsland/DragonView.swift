@@ -2,11 +2,10 @@ import SwiftUI
 import AIIslandCore
 
 /// 绿色像素喷火龙 — 按 `AgentStatus` 切换动作（空闲 / 干活 / 等待）。
-/// 单路 `TimelineView`，刷新间隔略慢于旧吉祥物，减轻 CPU。
+/// 由 `MascotTimelineShell` 驱动；会话列表内与其它卡片共用一个时钟。
 struct DragonView: View {
     let status: AgentStatus
     var size: CGFloat = 27
-    @Environment(\.mascotSpeed) private var speed
 
     private static let scaleGreen = Color(red: 0.22, green: 0.72, blue: 0.38)
     private static let scaleDark = Color(red: 0.08, green: 0.42, blue: 0.22)
@@ -29,8 +28,7 @@ struct DragonView: View {
     }
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 0.08)) { ctx in
-            let t = ctx.date.timeIntervalSinceReferenceDate * speed
+        MascotTimelineShell(mode: .main) { t in
             Canvas { c, sz in
                 let v = V(sz)
                 switch status {
