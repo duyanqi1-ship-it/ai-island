@@ -27,7 +27,8 @@ final class CustomMascotGIFPlayer {
         imageView = nil
     }
 
-    func play(url: URL, imageView: CrispMascotImageView) {
+    /// `animated == false` 时多帧 GIF 只显示第一帧，不创建 `Timer`（会话列表等场景）。
+    func play(url: URL, imageView: CrispMascotImageView, animated: Bool = true) {
         stop()
         self.imageView = imageView
 
@@ -39,6 +40,16 @@ final class CustomMascotGIFPlayer {
         let count = CGImageSourceGetCount(src)
         if count == 0 {
             loadFallbackNSImage(url: url, imageView: imageView)
+            return
+        }
+
+        if count > 1, !animated {
+            guard let cg = CGImageSourceCreateImageAtIndex(src, 0, nil) else {
+                loadFallbackNSImage(url: url, imageView: imageView)
+                return
+            }
+            applyPixelScalingHint(imageView: imageView, pixelMax: max(cg.width, cg.height))
+            imageView.image = NSImage(cgImage: cg, size: NSSize(width: cg.width, height: cg.height))
             return
         }
 
@@ -119,10 +130,13 @@ final class CustomMascotGIFPlayer {
 struct CustomMascotImageHost: NSViewRepresentable {
     let path: String
     let side: CGFloat
+    /// 会话列表等传 `false`，GIF 只显示首帧。
+    var animateGIF: Bool = true
 
     final class Coordinator {
         var player: CustomMascotGIFPlayer?
         var lastPath: String = ""
+        var lastAnimateGIF: Bool = true
     }
 
     func makeCoordinator() -> Coordinator { Coordinator() }
@@ -139,6 +153,7 @@ struct CustomMascotImageHost: NSViewRepresentable {
     func updateNSView(_ imageView: CrispMascotImageView, context: Context) {
         if path.isEmpty {
             context.coordinator.lastPath = ""
+            context.coordinator.lastAnimateGIF = true
             context.coordinator.player?.stop()
             context.coordinator.player = nil
             imageView.image = nil
@@ -147,19 +162,22 @@ struct CustomMascotImageHost: NSViewRepresentable {
         let url = URL(fileURLWithPath: path)
         guard FileManager.default.isReadableFile(atPath: path) else {
             context.coordinator.lastPath = ""
+            context.coordinator.lastAnimateGIF = true
             context.coordinator.player?.stop()
             context.coordinator.player = nil
             imageView.image = nil
             return
         }
-        if path == context.coordinator.lastPath, imageView.image != nil {
+        if path == context.coordinator.lastPath, imageView.image != nil,
+           context.coordinator.lastAnimateGIF == animateGIF {
             return
         }
         context.coordinator.lastPath = path
+        context.coordinator.lastAnimateGIF = animateGIF
         context.coordinator.player?.stop()
         let player = CustomMascotGIFPlayer()
         context.coordinator.player = player
-        player.play(url: url, imageView: imageView)
+        player.play(url: url, imageView: imageView, animated: animateGIF)
     }
 
     static func dismantleNSView(_ nsView: CrispMascotImageView, coordinator: Coordinator) {

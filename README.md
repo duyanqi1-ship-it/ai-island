@@ -32,7 +32,7 @@ It connects to **9 AI coding tools** via Unix socket IPC, displaying session sta
 - **Live status tracking** — See active sessions, tool calls, and AI responses in real time
 - **Permission management** — Approve/deny tool permissions directly from the panel
 - **Question answering** — Respond to agent questions without leaving your current app
-- **Pixel-art mascots** — Each AI tool has its own animated character; optional **Pyro** (green pixel dragon) with per-state motion, or a **custom image** (PNG/JPEG/WebP, or **animated GIF**) via Settings → Mascots (small pixel assets stay sharp when scaled). **Mascot speed** sets the frame interval. The **session list** uses a **single shared animation clock** for all card mascots (plus per-session phase offset), so many sessions do not create N independent `TimelineView` timers — same visuals, lower overhead.
+- **Pixel-art mascots** — Each AI tool has its own animated character; optional **Pyro** (green pixel dragon) with per-state motion, or a **custom image** (PNG/JPEG/WebP, or **animated GIF**) via Settings → Mascots (small pixel assets stay sharp when scaled). **Mascot speed** applies to the **menu-bar** mascot (full `TimelineView` animation). **Session list cards** use a **frozen representative pose** per status (no per-card timers, no whole-list refresh) so many sessions stay cheap; status changes still update the pose immediately.
 - **One-click jump** — Click a session to jump to its terminal tab or IDE window
 - **Smart suppress** — Tab-level terminal detection: only suppresses notifications when you're looking at the specific session tab, not just the terminal app
 - **Sound effects** — Optional 8-bit sound notifications for session events
@@ -358,7 +358,7 @@ ls -la ~/.claude/hooks/ai-island-bridge
 | "Cannot be opened" warning | System Settings → Privacy & Security → Open Anyway |
 | Hooks not working | Settings → Hooks: turn the tool **on**, then Reinstall; or restart the AI tool |
 | No sessions for a tool | Enable that tool’s toggle on Hooks; if data lives elsewhere, set a custom directory |
-| High CPU in Activity Monitor | Lower **Mascot speed** if needed; session list is optimized with one shared driver for all card mascots |
+| High CPU in Activity Monitor | Lower **Mascot speed**; list mascots are static poses (animated bar only). Custom **GIF** mascots still decode in the list |
 | No notch panel | Ensure running on a MacBook with notch, or check Settings → General → Display |
 | Build fails on Xcode 14 | Requires Xcode 15+ (Swift 5.9) |
 | `swift build` fails | Run `xcode-select --install` and ensure Xcode CLT is current |

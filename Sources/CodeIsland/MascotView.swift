@@ -2,10 +2,9 @@ import AppKit
 import SwiftUI
 import AIIslandCore
 
-// MARK: - Tick periods (shared by menu bar + session list driver)
+// MARK: - Tick periods (menu bar & other animated contexts)
 
 enum MascotAnimationTiming {
-    /// 速度 0：几乎不刷，避免空转。
     static func mainTickPeriod(speedPct: Int) -> Double {
         if speedPct <= 0 { return 30 }
         let s = Double(speedPct) / 100
@@ -18,37 +17,40 @@ enum MascotAnimationTiming {
         return min(0.24, max(0.055, 0.11 / s))
     }
 
-    /// 会话列表只挂一个 `TimelineView`：取 main/overlay 中更短的周期，睡眠与工作态都够顺滑。
-    static func sessionListDriverPeriod(speedPct: Int) -> Double {
-        min(mainTickPeriod(speedPct: speedPct), overlayTickPeriod(speedPct: speedPct))
+    /// 会话列表卡片：无 `TimelineView`，用固定相位画一帧「代表姿态」，避免 N 个定时器 + 避免整表每 tick 重建。
+    static func frozenTimelinePhase(status: AgentStatus, salt: String, source: String) -> Double {
+        let base: Double
+        switch status {
+        case .idle:
+            base = 0.35
+        case .processing, .running:
+            base = 1.75
+        case .waitingApproval, .waitingQuestion:
+            base = 0.08
+        }
+        var h = 0
+        for b in (salt + source).utf8 {
+            h = (h &* 31) &+ Int(b)
+        }
+        return base + Double(abs(h % 400)) / 120.0
     }
 }
 
-// MARK: - Shared clock (one driver replaces N× TimelineView in lists)
+// MARK: - Animation driver (TimelineView OR frozen instant pose)
 
-private struct MascotSharedReferenceTimeKey: EnvironmentKey {
+private struct MascotFrozenTimelineSecondsKey: EnvironmentKey {
+    /// 非 nil：不跑 `TimelineView`，直接用该秒值作为动画相位（列表卡片）。
     static let defaultValue: Double? = nil
 }
 
-private struct MascotTimePhaseOffsetKey: EnvironmentKey {
-    static let defaultValue: Double = 0
-}
-
 extension EnvironmentValues {
-    /// 非 nil 时（例如会话列表根上的 `TimelineView`），吉祥物不再各自创建 `TimelineView`，只消费同一时间相位。
-    var mascotSharedReferenceTime: Double? {
-        get { self[MascotSharedReferenceTimeKey.self] }
-        set { self[MascotSharedReferenceTimeKey.self] = newValue }
-    }
-
-    /// 共享时钟下各卡片错开相位（秒），避免整列表完全同频。
-    var mascotTimePhaseOffset: Double {
-        get { self[MascotTimePhaseOffsetKey.self] }
-        set { self[MascotTimePhaseOffsetKey.self] = newValue }
+    var mascotFrozenTimelineSeconds: Double? {
+        get { self[MascotFrozenTimelineSecondsKey.self] }
+        set { self[MascotFrozenTimelineSecondsKey.self] = newValue }
     }
 }
 
-/// 列表根注入 `mascotSharedReferenceTime` 后，所有卡片吉祥物共用一个调度器，视觉效果与各自 `TimelineView` 一致。
+/// 有冻结相位时用 `content(t)` 一次；否则用 `TimelineView` 连续驱动。
 struct MascotTimelineShell<Content: View>: View {
     enum Mode: Hashable {
         case main
@@ -57,8 +59,7 @@ struct MascotTimelineShell<Content: View>: View {
     var mode: Mode = .main
     @ViewBuilder var content: (Double) -> Content
 
-    @Environment(\.mascotSharedReferenceTime) private var sharedRef: Double?
-    @Environment(\.mascotTimePhaseOffset) private var phaseOffset: Double
+    @Environment(\.mascotFrozenTimelineSeconds) private var frozenSeconds: Double?
     @Environment(\.mascotMainTickPeriod) private var mainP: Double
     @Environment(\.mascotOverlayTickPeriod) private var overlayP: Double
     @Environment(\.mascotSpeed) private var speed: Double
@@ -66,8 +67,8 @@ struct MascotTimelineShell<Content: View>: View {
     private var period: Double { mode == .main ? mainP : overlayP }
 
     var body: some View {
-        if let ref = sharedRef {
-            content((ref + phaseOffset) * speed)
+        if let frozen = frozenSeconds {
+            content(frozen * speed)
         } else {
             TimelineView(.periodic(from: .now, by: period)) { ctx in
                 content(ctx.date.timeIntervalSinceReferenceDate * speed)
@@ -113,6 +114,10 @@ struct MascotView: View {
     let source: String
     let status: AgentStatus
     var size: CGFloat = 27
+    /// `false`：会话列表等场景，定格代表帧、零定时器；`true`：菜单栏全动画。
+    var animate: Bool = true
+    /// 与 `animate == false` 联用，稳定错开各卡相位（如 `sessionId`）。
+    var phaseSalt: String = ""
 
     @AppStorage(SettingsKey.mascotSpeed) private var speedPct = SettingsDefaults.mascotSpeed
     @AppStorage(SettingsKey.globalMascot) private var globalMascot = SettingsDefaults.globalMascot
@@ -125,7 +130,7 @@ struct MascotView: View {
         Group {
             switch effectiveSource {
             case "custom":
-                CustomMascotImageView(size: size)
+                CustomMascotImageView(size: size, animateGIF: animate)
             case "dragon":
                 DragonView(status: status, size: size)
             case "codex":
@@ -153,18 +158,26 @@ struct MascotView: View {
         .environment(\.mascotSpeed, Double(speedPct) / 100.0)
         .environment(\.mascotMainTickPeriod, MascotAnimationTiming.mainTickPeriod(speedPct: speedPct))
         .environment(\.mascotOverlayTickPeriod, MascotAnimationTiming.overlayTickPeriod(speedPct: speedPct))
+        .environment(
+            \.mascotFrozenTimelineSeconds,
+            animate
+                ? nil
+                : MascotAnimationTiming.frozenTimelinePhase(status: status, salt: phaseSalt, source: effectiveSource)
+        )
     }
 }
 
 /// 用户自选图：PNG/JPEG/WebP 静态；GIF 多帧在 AppKit 宿主中播放。小图（≤64px）用最近邻式绘制，放大仍锐利。
 struct CustomMascotImageView: View {
     var size: CGFloat = 27
+    /// 菜单栏 `true`；会话列表 `false` 时 GIF 只显示首帧。
+    var animateGIF: Bool = true
     @AppStorage(SettingsKey.customMascotImagePath) private var path = ""
 
     var body: some View {
         Group {
             if !path.isEmpty {
-                CustomMascotImageHost(path: path, side: size)
+                CustomMascotImageHost(path: path, side: size, animateGIF: animateGIF)
                     .frame(width: size, height: size)
             } else {
                 Image(systemName: "photo.badge.plus")
