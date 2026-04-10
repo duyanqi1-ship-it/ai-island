@@ -51,7 +51,7 @@ private struct SidebarGroup: Hashable {
 
 private let sidebarGroups: [SidebarGroup] = [
     SidebarGroup(title: nil, pages: [.general, .behavior, .appearance, .mascots, .sound, .shortcuts]),
-    SidebarGroup(title: "CodeIsland", pages: [.hooks, .about]),
+    SidebarGroup(title: AppBranding.displayName, pages: [.hooks, .about]),
 ]
 
 // MARK: - Main View
@@ -965,7 +965,7 @@ private struct AboutPage: View {
                 AppLogoView(size: 100)
 
                 VStack(spacing: 6) {
-                    Text("CodeIsland")
+                    Text(AppBranding.displayName)
                         .font(.system(size: 26, weight: .bold))
                     Text("Version \(AppVersion.current)")
                         .font(.system(size: 13))
@@ -1282,31 +1282,44 @@ private struct NotchMiniAnim: View {
 struct AppLogoView: View {
     var size: CGFloat = 100
     var showBackground: Bool = true
-    private let orange = Color(red: 0.96, green: 0.65, blue: 0.14)
 
     var body: some View {
         Canvas { ctx, sz in
-            // macOS icon standard: ~10% padding on each side
             let inset = sz.width * 0.1
             let contentRect = CGRect(x: inset, y: inset, width: sz.width - inset * 2, height: sz.height - inset * 2)
             let px = contentRect.width / 16
+            let bgGreen = Color(red: 0.05, green: 0.16, blue: 0.094)
+            let scale = Color(red: 0.18, green: 0.8, blue: 0.44)
+            let scaleDark = Color(red: 0.12, green: 0.52, blue: 0.29)
+            let belly = Color(red: 0.66, green: 0.94, blue: 0.75)
+            let horn = Color(red: 0.96, green: 0.82, blue: 0.25)
+            let flame = Color(red: 0.9, green: 0.49, blue: 0.13)
+            let flameCore = Color(red: 0.95, green: 0.76, blue: 0.12)
+
             if showBackground {
                 let bgPath = Path(roundedRect: contentRect, cornerRadius: contentRect.width * 0.22, style: .continuous)
-                ctx.fill(bgPath, with: .color(.white))
+                ctx.fill(bgPath, with: .color(bgGreen))
             }
-            // Notch pill
-            let pillColor = showBackground ? Color(white: 0.1) : Color(white: 0.5)
-            let pillRect = CGRect(x: contentRect.minX + px * 3, y: contentRect.minY + px * 6, width: px * 10, height: px * 4)
-            ctx.fill(Path(roundedRect: pillRect, cornerRadius: px * 2, style: .continuous), with: .color(pillColor))
-            // Eyes
-            ctx.fill(Path(CGRect(x: contentRect.minX + px * 5, y: contentRect.minY + px * 7, width: px * 2, height: px * 2)), with: .color(orange))
-            ctx.fill(Path(CGRect(x: contentRect.minX + px * 9, y: contentRect.minY + px * 7, width: px * 2, height: px * 2)), with: .color(orange))
-            // Pupils
-            ctx.fill(Path(CGRect(x: contentRect.minX + px * 6, y: contentRect.minY + px * 7, width: px, height: px)), with: .color(.white))
-            ctx.fill(Path(CGRect(x: contentRect.minX + px * 10, y: contentRect.minY + px * 7, width: px, height: px)), with: .color(.white))
+            func fillCell(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat, _ color: Color) {
+                ctx.fill(Path(CGRect(x: contentRect.minX + px * x, y: contentRect.minY + px * y, width: px * w, height: px * h)), with: .color(color))
+            }
+            fillCell(6, 9, 5, 4, scale)
+            fillCell(5, 10, 1, 2, scaleDark)
+            fillCell(7, 10, 3, 2, belly)
+            fillCell(8, 4, 5, 5, scale)
+            fillCell(7, 5, 1, 3, scaleDark)
+            fillCell(6, 6, 2, 2, Color(red: 0.15, green: 0.68, blue: 0.38))
+            fillCell(10, 2, 1, 2, horn)
+            fillCell(10, 5, 2, 2, .white)
+            fillCell(11, 6, 1, 1, Color(white: 0.1))
+            fillCell(4, 8, 2, 3, Color(red: 0.13, green: 0.6, blue: 0.33))
+            fillCell(3, 7, 2, 2, scaleDark)
+            fillCell(12, 10, 2, 1, scaleDark)
+            fillCell(13, 8, 2, 2, flame)
+            fillCell(14, 7, 1, 2, flameCore)
         }
         .frame(width: size, height: size)
-        .shadow(color: .black.opacity(showBackground ? 0.15 : 0), radius: size * 0.12, y: size * 0.04)
+        .shadow(color: .black.opacity(showBackground ? 0.2 : 0), radius: size * 0.12, y: size * 0.04)
     }
 }
 

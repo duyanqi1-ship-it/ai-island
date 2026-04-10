@@ -1,14 +1,17 @@
 #!/bin/bash
 set -e
 
+# Mach-O / SPM 可执行文件名（勿改，与 Package.swift 目标名一致）
 APP_NAME="CodeIsland"
+# 用户看到的 .app 包名
+APP_BUNDLE_NAME="AI灵动岛"
 BUILD_DIR=".build/release"
-APP_BUNDLE="$BUILD_DIR/$APP_NAME.app"
+APP_BUNDLE="$BUILD_DIR/${APP_BUNDLE_NAME}.app"
 ICON_CATALOG="Assets.xcassets"
 ICON_SOURCE="AppIcon.icon"
 ICON_INFO_PLIST=".build/AppIcon.partial.plist"
 
-echo "Building $APP_NAME (universal)..."
+echo "Building ${APP_BUNDLE_NAME}.app (executable: $APP_NAME, universal)..."
 swift build -c release --arch arm64
 swift build -c release --arch x86_64
 
@@ -73,7 +76,7 @@ codesign --force --options runtime --sign "$SIGN_ID" --entitlements "$ENTITLEMEN
 # Notarize if using Developer ID and --notarize flag is passed
 if [[ "$*" == *"--notarize"* ]] && [[ "$SIGN_ID" == *"Developer ID"* ]]; then
     echo "Creating ZIP for notarization..."
-    ZIP_PATH="$BUILD_DIR/$APP_NAME.zip"
+    ZIP_PATH="$BUILD_DIR/${APP_BUNDLE_NAME}.zip"
     ditto -c -k --keepParent "$APP_BUNDLE" "$ZIP_PATH"
 
     echo "Submitting for notarization..."
@@ -88,14 +91,14 @@ if [[ "$*" == *"--notarize"* ]] && [[ "$SIGN_ID" == *"Developer ID"* ]]; then
     rm -f "$ZIP_PATH"
 
     echo "Creating DMG..."
-    DMG_PATH="$BUILD_DIR/$APP_NAME.dmg"
+    DMG_PATH="$BUILD_DIR/${APP_BUNDLE_NAME}.dmg"
     rm -f "$DMG_PATH"
     create-dmg \
-        --volname "$APP_NAME" \
+        --volname "$APP_BUNDLE_NAME" \
         --window-pos 200 120 \
         --window-size 600 400 \
         --icon-size 100 \
-        --icon "$APP_NAME.app" 150 185 \
+        --icon "${APP_BUNDLE_NAME}.app" 150 185 \
         --app-drop-link 450 185 \
         --no-internet-enable \
         "$DMG_PATH" "$APP_BUNDLE"

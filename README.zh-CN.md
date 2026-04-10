@@ -1,9 +1,9 @@
 <h1 align="center">
-  <img src="logo.png" width="48" height="48" alt="CodeIsland Logo" valign="middle">&nbsp;
-  CodeIsland
+  <img src="logo.svg" width="48" height="48" alt="AI灵动岛 Logo（像素喷火龙）" valign="middle">&nbsp;
+  AI灵动岛 · AI Dynamic Island
 </h1>
 <p align="center">
-  <b>macOS 灵动岛（刘海）实时 AI 编码 Agent 状态面板</b><br>
+  <b>MacBook 刘海区实时 AI 编码 Agent 状态 — 基于开源 CodeIsland 的定制分支</b><br>
   <a href="#安装">安装</a> •
   <a href="#功能特性">功能</a> •
   <a href="#支持的工具">支持的工具</a> •
@@ -14,14 +14,14 @@
 ---
 
 <p align="center">
-  <img src="docs/images/notch-panel.png" width="700" alt="CodeIsland Panel Preview">
+  <img src="docs/images/notch-panel.png" width="700" alt="AI灵动岛 面板预览">
 </p>
 
-## CodeIsland 是什么？
+## 这是什么应用？
 
-CodeIsland 住在你 MacBook 的刘海区域，实时展示 AI 编码 Agent 的工作状态。不用再频繁切窗口去看 Claude 是否在等审批、Codex 是否完成了任务。
+**AI灵动岛**是面向用户显示的产品名（英文界面为 **AI Dynamic Island**）。它住在 MacBook 刘海区域，实时展示 AI 编码 Agent 的工作状态。为兼容已有 Hook 与 `~/.codeisland` 数据，Swift 包名与 socket 路径仍使用 **CodeIsland** 这一内部名。
 
-它通过 Unix socket IPC 连接 **9 种 AI 编码工具**，在刘海面板中展示会话状态、工具调用、权限请求等信息——全部呈现在一个紧凑的像素风面板中。
+通过 Unix socket IPC 连接 **9 种 AI 编码工具**，在刘海面板中展示会话状态、工具调用、权限请求等；可选绿色像素喷火龙 **Pyro** 或自选图片作为吉祥物。
 
 ## 功能特性
 
@@ -66,9 +66,9 @@ brew install --cask codeisland
 ### 手动下载
 
 1. 前往 [Releases](https://github.com/wxtsky/CodeIsland/releases) 页面
-2. 下载 `CodeIsland.dmg`
-3. 打开 DMG，将 `CodeIsland.app` 拖入「应用程序」文件夹
-4. 启动 CodeIsland — 会自动为所有检测到的 AI 工具安装 hooks
+2. 下载发行版 DMG（上游可能仍命名为 `CodeIsland.dmg`）
+3. 打开 DMG，将 `.app` 拖入「应用程序」（本仓库 `./build.sh` 产出为 **`AI灵动岛.app`**）
+4. 启动应用后会自动为检测到的 AI 工具安装 hooks
 
 > **提示：** 首次启动时 macOS 可能弹出安全提示，前往 **系统设置 → 隐私与安全性** 点击 **仍要打开** 即可。
 
@@ -85,7 +85,7 @@ swift build && open .build/debug/CodeIsland.app
 
 # 发布模式（通用二进制：Apple Silicon + Intel）
 ./build.sh
-open .build/release/CodeIsland.app
+open .build/release/AI灵动岛.app
 ```
 
 ## 工作原理

@@ -1,9 +1,9 @@
 <h1 align="center">
-  <img src="logo.png" width="48" height="48" alt="CodeIsland Logo" valign="middle">&nbsp;
-  CodeIsland
+  <img src="logo.svg" width="48" height="48" alt="AI Dynamic Island logo (pixel dragon)" valign="middle">&nbsp;
+  AI Dynamic Island · AI灵动岛
 </h1>
 <p align="center">
-  <b>Real-time AI coding agent status panel for macOS Dynamic Island (Notch)</b><br>
+  <b>Real-time AI coding agent status in your MacBook notch — fork of the open-source CodeIsland project</b><br>
   <a href="#installation">Install</a> •
   <a href="#features">Features</a> •
   <a href="#supported-tools">Supported Tools</a> •
@@ -14,14 +14,14 @@
 ---
 
 <p align="center">
-  <img src="docs/images/notch-panel.png" width="700" alt="CodeIsland Panel Preview">
+  <img src="docs/images/notch-panel.png" width="700" alt="AI灵动岛 panel preview">
 </p>
 
-## What is CodeIsland?
+## What is this app?
 
-CodeIsland lives in your MacBook's notch area and shows you what your AI coding agents are doing — in real time. No more switching windows to check if Claude is waiting for approval or if Codex finished its task.
+**AI灵动岛** (shown in English as **AI Dynamic Island**) is the user-facing name of this fork. It lives in your MacBook's notch and shows what your AI coding agents are doing in real time. Internally the Swift package and Unix socket paths still use the **CodeIsland** name so existing hooks and `~/.codeisland` data stay compatible.
 
-It connects to **9 AI coding tools** via Unix socket IPC, displaying session status, tool calls, permission requests, and more — all in a compact, pixel-art styled panel.
+It connects to **9 AI coding tools** via Unix socket IPC, displaying session status, tool calls, permission requests, and more — in a compact, pixel-art styled panel (including an optional green pixel dragon mascot).
 
 ## Features
 
@@ -66,9 +66,9 @@ brew install --cask codeisland
 ### Manual Download
 
 1. Go to [Releases](https://github.com/wxtsky/CodeIsland/releases)
-2. Download `CodeIsland.dmg`
-3. Open the DMG and drag `CodeIsland.app` to your Applications folder
-4. Launch CodeIsland — it will automatically install hooks for all detected AI tools
+2. Download the release DMG (upstream may be named `CodeIsland.dmg`)
+3. Open the DMG and drag the `.app` into Applications (this repo’s `./build.sh` produces **`AI灵动岛.app`**)
+4. Launch the app — it will automatically install hooks for all detected AI tools
 
 > **Note:** On first launch, macOS may show a security warning. Go to **System Settings → Privacy & Security** and click **Open Anyway**.
 
@@ -85,7 +85,7 @@ swift build && open .build/debug/CodeIsland.app
 
 # Release (universal binary: Apple Silicon + Intel)
 ./build.sh
-open .build/release/CodeIsland.app
+open .build/release/AI灵动岛.app
 ```
 
 ---

@@ -68,7 +68,7 @@ final class L10n: ObservableObject {
         "shortcut_recording": "Recording…",
         "shortcut_none": "Not Set",
         "shortcut_togglePanel": "Toggle Panel",
-        "shortcut_togglePanel_desc": "Open or close the CodeIsland panel",
+        "shortcut_togglePanel_desc": "Open or close the AI Dynamic Island panel",
         "shortcut_approve": "Approve",
         "shortcut_approve_desc": "Approve current permission request",
         "shortcut_approveAlways": "Approve Always",
@@ -146,7 +146,7 @@ final class L10n: ObservableObject {
         "tool_or_api_error": "Tool failure or API error",
         "system_section": "System",
         "boot_sound": "Boot Sound",
-        "boot_sound_desc": "Play a jingle when CodeIsland starts",
+        "boot_sound_desc": "Play a jingle when the app starts",
         "interaction": "Interaction",
         "approval_needed": "Approval Needed",
         "waiting_approval_desc": "Waiting for permission approval or answer",
@@ -170,11 +170,11 @@ final class L10n: ObservableObject {
         "hooks_uninstalled": "Hooks uninstalled",
 
         // About
-        "about_desc1": "Real-time AI coding agent status panel for macOS",
-        "about_desc2": "Supports 8 CLI/IDE tools via Unix socket IPC",
+        "about_desc1": "AI Dynamic Island — real-time AI coding agent status in your MacBook notch",
+        "about_desc2": "Based on the open-source CodeIsland project; supports multiple CLI/IDE tools via Unix socket",
 
         // Window
-        "settings_title": "CodeIsland Settings",
+        "settings_title": "AI Dynamic Island Settings",
 
         // Menu
         "settings_ellipsis": "Settings...",
@@ -187,11 +187,11 @@ final class L10n: ObservableObject {
 
         // Update
         "update_available_title": "Update Available",
-        "update_available_body": "CodeIsland %@ is available (current: %@). Would you like to download it?",
+        "update_available_body": "AI Dynamic Island %@ is available (current: %@). Would you like to download it?",
         "download_update": "Download",
         "later": "Later",
         "no_update_title": "Up to Date",
-        "no_update_body": "CodeIsland %@ is the latest version.",
+        "no_update_body": "AI Dynamic Island %@ is the latest version.",
         "ok": "OK",
         "update_now": "Update Now",
         "update_downloading": "Downloading update...",
@@ -199,7 +199,7 @@ final class L10n: ObservableObject {
         "update_failed_body": "Could not install the update: %@",
         "update_manual_download": "Download Manually",
         "update_homebrew_title": "Update Available",
-        "update_homebrew_body": "CodeIsland %@ is available. Since you installed via Homebrew, please run:",
+        "update_homebrew_body": "AI Dynamic Island %@ is available. Since you installed via Homebrew, please run:",
         "update_homebrew_command": "brew upgrade codeisland",
         "update_copy_command": "Copy Command",
 
@@ -265,7 +265,7 @@ final class L10n: ObservableObject {
         "shortcut_recording": "请按下快捷键…",
         "shortcut_none": "未设置",
         "shortcut_togglePanel": "切换面板",
-        "shortcut_togglePanel_desc": "展开或收起 CodeIsland 面板",
+        "shortcut_togglePanel_desc": "展开或收起 AI灵动岛 面板",
         "shortcut_approve": "批准",
         "shortcut_approve_desc": "批准当前权限请求",
         "shortcut_approveAlways": "始终批准",
@@ -343,7 +343,7 @@ final class L10n: ObservableObject {
         "tool_or_api_error": "工具失败或 API 错误",
         "system_section": "系统",
         "boot_sound": "启动音效",
-        "boot_sound_desc": "CodeIsland 启动时播放提示音",
+        "boot_sound_desc": "AI灵动岛 启动时播放提示音",
         "interaction": "交互",
         "approval_needed": "需要审批",
         "waiting_approval_desc": "等待权限审批或回答问题",
@@ -367,11 +367,11 @@ final class L10n: ObservableObject {
         "hooks_uninstalled": "Hooks 已卸载",
 
         // About
-        "about_desc1": "macOS 实时 AI 编码 Agent 状态面板",
-        "about_desc2": "通过 Unix socket IPC 支持 8 种 CLI/IDE 工具",
+        "about_desc1": "AI灵动岛 — MacBook 刘海区实时 AI 编码 Agent 状态",
+        "about_desc2": "基于开源 CodeIsland；通过 Unix socket 支持多种 CLI/IDE 工具",
 
         // Window
-        "settings_title": "CodeIsland 设置",
+        "settings_title": "AI灵动岛 设置",
 
         // Menu
         "settings_ellipsis": "设置...",
@@ -384,11 +384,11 @@ final class L10n: ObservableObject {
 
         // Update
         "update_available_title": "发现新版本",
-        "update_available_body": "CodeIsland %@ 已发布（当前版本：%@），是否前往下载？",
+        "update_available_body": "AI灵动岛 %@ 已发布（当前版本：%@），是否前往下载？",
         "download_update": "前往下载",
         "later": "稍后",
         "no_update_title": "已是最新版本",
-        "no_update_body": "CodeIsland %@ 已是最新版本。",
+        "no_update_body": "AI灵动岛 %@ 已是最新版本。",
         "ok": "好",
         "update_now": "立即更新",
         "update_downloading": "正在下载更新...",
@@ -396,7 +396,7 @@ final class L10n: ObservableObject {
         "update_failed_body": "无法安装更新：%@",
         "update_manual_download": "手动下载",
         "update_homebrew_title": "发现新版本",
-        "update_homebrew_body": "CodeIsland %@ 已发布。由于您通过 Homebrew 安装，请运行：",
+        "update_homebrew_body": "AI灵动岛 %@ 已发布。由于您通过 Homebrew 安装，请运行：",
         "update_homebrew_command": "brew upgrade codeisland",
         "update_copy_command": "复制命令",
 

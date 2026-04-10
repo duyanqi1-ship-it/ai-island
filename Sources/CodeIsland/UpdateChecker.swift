@@ -194,8 +194,8 @@ final class UpdateChecker: ObservableObject {
         defer { isDownloading = false }
 
         let tempDir = NSTemporaryDirectory()
-        let dmgPath = tempDir + "CodeIsland-update.dmg"
-        let mountPoint = "/tmp/codeisland-update-mount"
+        let dmgPath = tempDir + "AILDD-update.dmg"
+        let mountPoint = "/tmp/ai-dynamic-island-update-mount"
 
         do {
             // 1. Download DMG
@@ -211,7 +211,7 @@ final class UpdateChecker: ObservableObject {
             )
             Self.log.debug("hdiutil attach output: \(attachOutput)")
 
-            // 3. Find CodeIsland.app in mounted volume
+            // 3. Find .app bundle in mounted volume
             let fm = FileManager.default
             guard let contents = try? fm.contentsOfDirectory(atPath: mountPoint),
                   let appName = contents.first(where: { $0.hasSuffix(".app") }) else {
