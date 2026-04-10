@@ -1,85 +1,49 @@
 ---
 name: codeisland-dev
-description: [TODO: Complete and informative explanation of what the skill does and when to use it. Include WHEN to use this skill - specific scenarios, file types, or tasks that trigger it.]
+description: CodeIsland 项目的开发与调试技能。用于在本仓库执行功能开发、缺陷修复、测试补齐、构建验证、Hook 通信排查、目录定位与代码变更验证。触发场景包括修改 `Sources/` 或 `Tests/` 下 Swift 代码、运行 `swift build`/`swift test`、排查会话事件或面板行为、以及需要按仓库约定执行开发工作流时。
 ---
 
-# Codeisland Dev
+# CodeIsland Dev
 
-## Overview
+## 概览
 
-[TODO: 1-2 sentences explaining what this skill enables]
+在 CodeIsland 仓库内执行标准化开发循环：先定位影响面，再最小化修改，最后用构建与测试验证结果。
+优先使用仓库现有命令和目录约定，避免引入额外工具链复杂度。
 
-## Structuring This Skill
+## 工作流
 
-[TODO: Choose the structure that best fits this skill's purpose. Common patterns:
+1. 确认改动范围
+- 优先阅读 `Package.swift`、目标模块对应源码和关联测试。
+- 只修改与需求直接相关的文件，避免顺手重构。
 
-**1. Workflow-Based** (best for sequential processes)
-- Works well when there are clear step-by-step procedures
-- Example: DOCX skill with "Workflow Decision Tree" -> "Reading" -> "Creating" -> "Editing"
-- Structure: ## Overview -> ## Workflow Decision Tree -> ## Step 1 -> ## Step 2...
+2. 快速建立上下文
+- 代码入口优先看：`Sources/CodeIsland/CodeIslandApp.swift`、`Sources/CodeIsland/AppState.swift`、`Sources/CodeIsland/HookServer.swift`。
+- Core 逻辑优先看：`Sources/CodeIslandCore/`。
+- 测试优先在对应 target 下补齐：`Tests/CodeIslandTests/`、`Tests/CodeIslandCoreTests/`。
 
-**2. Task-Based** (best for tool collections)
-- Works well when the skill offers different operations/capabilities
-- Example: PDF skill with "Quick Start" -> "Merge PDFs" -> "Split PDFs" -> "Extract Text"
-- Structure: ## Overview -> ## Quick Start -> ## Task Category 1 -> ## Task Category 2...
+3. 实施改动
+- 保持 Swift 风格与现有命名一致。
+- 针对行为变更同步补充或更新测试。
+- 不修改与任务无关的资源和脚本。
 
-**3. Reference/Guidelines** (best for standards or specifications)
-- Works well for brand guidelines, coding standards, or requirements
-- Example: Brand styling with "Brand Guidelines" -> "Colors" -> "Typography" -> "Features"
-- Structure: ## Overview -> ## Guidelines -> ## Specifications -> ## Usage...
+4. 验证
+- 至少运行受影响范围对应的构建或测试。
+- 若是跨模块改动，运行完整 `swift test`。
+- 若涉及 UI 运行行为，补充手动验证步骤说明。
 
-**4. Capabilities-Based** (best for integrated systems)
-- Works well when the skill provides multiple interrelated features
-- Example: Product Management with "Core Capabilities" -> numbered capability list
-- Structure: ## Overview -> ## Core Capabilities -> ### 1. Feature -> ### 2. Feature...
+5. 结果汇报
+- 明确列出改动文件、验证命令、未执行项与原因。
+- 若存在残留风险，标注下一步建议。
 
-Patterns can be mixed and matched as needed. Most skills combine patterns (e.g., start with task-based, add workflow for complex operations).
+## 决策规则
 
-Delete this entire "Structuring This Skill" section when done - it's just guidance.]
+- 仅 Core 层变更：优先运行 `swift test --filter CodeIslandCoreTests`。
+- 仅 App 层变更：优先运行 `swift test --filter CodeIslandTests`。
+- 事件解析/会话标题相关：同时覆盖 `CodeIslandCoreTests` 与 `CodeIslandTests`。
+- 涉及构建脚本或打包行为：切换到 `$codeisland-release` 技能处理。
 
-## [TODO: Replace with the first main section based on chosen structure]
+## 参考资料
 
-[TODO: Add content here. See examples in existing skills:
-- Code samples for technical skills
-- Decision trees for complex workflows
-- Concrete examples with realistic user requests
-- References to scripts/templates/references as needed]
-
-## Resources (optional)
-
-Create only the resource directories this skill actually needs. Delete this section if no resources are required.
-
-### scripts/
-Executable code (Python/Bash/etc.) that can be run directly to perform specific operations.
-
-**Examples from other skills:**
-- PDF skill: `fill_fillable_fields.py`, `extract_form_field_info.py` - utilities for PDF manipulation
-- DOCX skill: `document.py`, `utilities.py` - Python modules for document processing
-
-**Appropriate for:** Python scripts, shell scripts, or any executable code that performs automation, data processing, or specific operations.
-
-**Note:** Scripts may be executed without loading into context, but can still be read by Codex for patching or environment adjustments.
-
-### references/
-Documentation and reference material intended to be loaded into context to inform Codex's process and thinking.
-
-**Examples from other skills:**
-- Product management: `communication.md`, `context_building.md` - detailed workflow guides
-- BigQuery: API reference documentation and query examples
-- Finance: Schema documentation, company policies
-
-**Appropriate for:** In-depth documentation, API references, database schemas, comprehensive guides, or any detailed information that Codex should reference while working.
-
-### assets/
-Files not intended to be loaded into context, but rather used within the output Codex produces.
-
-**Examples from other skills:**
-- Brand styling: PowerPoint template files (.pptx), logo files
-- Frontend builder: HTML/React boilerplate project directories
-- Typography: Font files (.ttf, .woff2)
-
-**Appropriate for:** Templates, boilerplate code, document templates, images, icons, fonts, or any files meant to be copied or used in the final output.
-
----
-
-**Not every skill requires all three types of resources.**
+按需读取以下文件，不要一次性加载全部内容：
+- `references/dev-commands.md`：常用开发/测试/调试命令。
+- `references/code-map.md`：主要目录与组件职责速查。

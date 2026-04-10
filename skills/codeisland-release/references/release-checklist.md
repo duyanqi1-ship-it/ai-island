@@ -1,0 +1,38 @@
+# CodeIsland 发布检查清单
+
+## 1. 版本一致性
+
+- `Info.plist` 的 `CFBundleShortVersionString` 与目标版本一致。
+- `CHANGELOG.md` 包含对应版本段落（如 `## [v1.0.6]`）。
+
+## 2. 构建与签名
+
+- 运行 `./build.sh` 成功。
+- 产物存在：`.build/release/AI灵动岛.app`。
+- 签名检查：
+
+```bash
+codesign -dv --verbose=4 .build/release/AI灵动岛.app
+```
+
+## 3. 公证（可选但推荐用于分发）
+
+- 已配置 notary profile：`xcrun notarytool store-credentials`。
+- 运行 `./build.sh --notarize` 成功。
+- 若失败，查看 notary log 并修复后重试。
+
+## 4. DMG 产物
+
+- 存在 `.build/release/AI灵动岛.dmg`（或上游命名 `CodeIsland.dmg`）。
+- DMG 可挂载并包含正确 `.app`。
+
+## 5. 基础冒烟
+
+- 应用可启动。
+- 面板可展示。
+- 至少一类 AI 工具事件可被接收。
+
+## 6. 发布材料
+
+- 提取 changelog 对应版本文案。
+- 确认上传产物文件名与说明一致。
