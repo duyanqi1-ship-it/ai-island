@@ -407,7 +407,9 @@ The app provides a 7-tab settings panel:
 - **Mascots** — Preview all pixel-art characters and their animations
 - **Sound** — 8-bit sound effects for session events
 - **Hooks** — Per-tool on/off (default off), optional custom session directory, reinstall/uninstall; only enabled tools are watched for discovery
-- **About** — Version info and links
+- **About** — Version info, export diagnostics, and links (no remote update checks)
+
+> **Forks / independent builds:** The app does not query GitHub for new releases or auto-install updates. Upgrade via your own build or distribution channel.
 
 ## Requirements
 
