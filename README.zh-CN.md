@@ -140,10 +140,6 @@ AI 工具 (Claude/Codex/Gemini/Cursor/...)
 - macOS 14.0（Sonoma）或更高版本
 - 在带刘海的 MacBook 上效果最佳，也支持外接显示器
 
-## 致谢
-
-本项目受 [@farouqaldori](https://github.com/farouqaldori) 的 [claude-island](https://github.com/farouqaldori/claude-island) 启发，感谢提供了将 AI Agent 状态带入 macOS 刘海的创意。
-
 ## Star
 
 若觉得有用，欢迎在 [Gitee 仓库](https://gitee.com/duyanqi/aI-island) 点 Star。

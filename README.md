@@ -431,10 +431,6 @@ The app provides a 7-tab settings panel:
 - macOS 14.0 (Sonoma) or later
 - Works best on MacBooks with a notch, but also works on external displays
 
-## Acknowledgments
-
-This project was inspired by [claude-island](https://github.com/farouqaldori/claude-island) by [@farouqaldori](https://github.com/farouqaldori). Thanks for the original idea of bringing AI agent status into the macOS notch.
-
 ## Star
 
 If you find it useful, star the [Gitee repository](https://gitee.com/duyanqi/aI-island).
