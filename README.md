@@ -57,28 +57,36 @@ It connects to **9 AI coding tools** via Unix socket IPC, displaying session sta
 
 ## Installation
 
-### Homebrew (Recommended)
+### Gitee Release (recommended: DMG)
+
+1. Open [Gitee Releases](https://gitee.com/duyanqi/aI-island/releases) and download the latest **`ai-island.dmg`** (produced by `./build.sh`).
+2. Open the DMG and drag **`ai-island.app`** into Applications (remove older copies when upgrading).
+3. If Gatekeeper blocks the app: **System Settings → Privacy & Security → Open Anyway**.
+
+**Download the latest DMG via script** (requires at least one Release that includes a `.dmg`; review the script before running):
 
 ```bash
-brew tap wxtsky/tap
-brew install --cask ai-island
+curl -fsSL https://gitee.com/duyanqi/aI-island/raw/master/scripts/install-latest-dmg-from-gitee.sh | bash
 ```
 
-### Manual Download
+If your default branch is **`main`**, replace **`master`** with **`main`** in the URL. Saves to `~/Downloads` by default and opens the disk image. For a **private** repo, set **`GITEE_ACCESS_TOKEN`**.
 
-1. Go to [Releases](https://github.com/wxtsky/CodeIsland/releases)
-2. Download the release DMG (upstream may be named `CodeIsland.dmg`)
-3. Open the DMG and drag **`ai-island.app`** into Applications (`./build.sh` produces this bundle; remove older copies if upgrading)
-4. Launch the app — it will automatically install hooks for all detected AI tools
+### Homebrew (optional)
 
-> **Note:** On first launch, macOS may show a security warning. Go to **System Settings → Privacy & Security** and click **Open Anyway**.
+Install from the Cask in this repo (the matching **`ai-island.dmg`** must exist on Gitee for that version tag):
+
+```bash
+brew install --cask https://gitee.com/duyanqi/aI-island/raw/master/packaging/homebrew/ai-island.rb
+```
+
+After each release, update **`version`** in `packaging/homebrew/ai-island.rb` and set **`sha256`** from `shasum -a 256 ai-island.dmg` (replace `sha256 :no_check` when possible).
 
 ### Build from Source
 
 Requires **macOS 14+** and **Swift 5.9+**.
 
 ```bash
-git clone https://github.com/wxtsky/CodeIsland.git
+git clone https://gitee.com/duyanqi/aI-island.git
 cd CodeIsland
 
 # Development (debug build + launch)
@@ -88,6 +96,13 @@ swift build && open .build/debug/AIIsland.app
 ./build.sh
 open .build/release/ai-island.app
 ```
+
+### Maintainers: publishing on Gitee
+
+1. Bump the version in **`Info.plist`**.
+2. Run **`./build.sh`** → **`.build/release/ai-island.dmg`**.
+3. Create a Gitee **Release** with tag **`v` + version** (e.g. `v1.0.17`) and attach **`ai-island.dmg`** (same filename as in the Homebrew `url`).
+4. If you ship the Homebrew Cask, update **`packaging/homebrew/ai-island.rb`** **`version`** and **`sha256`**.
 
 ---
 
@@ -420,15 +435,9 @@ The app provides a 7-tab settings panel:
 
 This project was inspired by [claude-island](https://github.com/farouqaldori/claude-island) by [@farouqaldori](https://github.com/farouqaldori). Thanks for the original idea of bringing AI agent status into the macOS notch.
 
-## Star History
+## Star
 
-<a href="https://www.star-history.com/?repos=wxtsky%2FCodeIsland&type=date&legend=bottom-right">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=wxtsky/CodeIsland&type=date&theme=dark&legend=top-left" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=wxtsky/CodeIsland&type=date&legend=top-left" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=wxtsky/CodeIsland&type=date&legend=top-left" />
- </picture>
-</a>
+If you find it useful, star the [Gitee repository](https://gitee.com/duyanqi/aI-island).
 
 ## License
 

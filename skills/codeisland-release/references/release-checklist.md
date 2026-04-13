@@ -36,3 +36,10 @@ codesign -dv --verbose=4 .build/release/ai-island.app
 
 - 提取 changelog 对应版本文案。
 - 确认上传产物文件名与说明一致。
+
+## 7. Gitee Release（本仓库分发）
+
+- 在 Gitee **发行版** 新建 Release：标签 **`v` + 版本号**（与 `Info.plist` 一致，如 `v1.0.17`）。
+- 上传附件 **`ai-island.dmg`**（与 `./build.sh` 产物同名）。
+- 若使用 Homebrew Cask：更新 `packaging/homebrew/ai-island.rb` 的 **`version`**，并写入 **`sha256`**（`shasum -a 256 ai-island.dmg`）。
+- 推送后，用户可用 `scripts/install-latest-dmg-from-gitee.sh` 拉取最新 DMG。
